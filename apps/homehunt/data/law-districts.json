@@ -3,8 +3,8 @@
   "source": {
     "name": "code.go.kr legal district full dataset",
     "url": "https://www.code.go.kr/etc/codeFullDown.do",
-    "retrievedAt": "2026-11-22T23:43:52.0206045+00:00",
-    "archiveSha256": "44a3fe4cacf88ce98e35fb883807d2725b589f427ff4d73ee40b914d1286bacd",
+    "retrievedAt": "2026-11-30T00:37:16.4141890+00:00",
+    "archiveSha256": "cfa86808d3abea2244cd6d566374149b34ea3ec69abd810fd7ee9f9e0c3a2d85",
     "sourceRowCount": 53403,
     "currentRowCount": 20560,
     "districtCount": 269
