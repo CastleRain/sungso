@@ -25,7 +25,7 @@ export const ORDER_SECTIONS = Object.freeze([
   ...OPTIONAL_SECTIONS,
 ].map(section => Object.freeze(section)));
 export const DEFAULT_ORDER = Object.freeze(ORDER_SECTIONS.filter(section => !section.group).map(section => section.id));
-export const DEFAULT_COMPOSITION = Object.freeze({ profileStyle:'interview',quizStyle:'balance',busanStyle:'postcards',playlistStyle:'records',portraitStyle:'slider',palette: 'mist', font: 'letter', textSize: 'original', textScale: 1, lineScale: 1, sectionSpace: 1, sectionTuning: '', lineSpace: 'original', photoTone: 'original', coverFocus: 'original', albumColumns: 'auto', albumRatio: 'auto', ending: 'original', calendarMark: 'original', dayPass: 'boarding', motion: 'signature', motionSpeed: 1, motionStrength: 1, spacing: 'balanced', divider: 'none', cover: 'cinema', opening: 'ink', intro: 'letter', date: 'ticket', story: 'chapters', album: 'stack', arrival: 'unfold', gifting: 'card', wishes: 'envelope', navigation: 'dock', guestGuide: 'folded', checklist: 'list', keepsake: 'ticket', promiseStyle: 'lines', noteStyle: 'conversation', thanksStyle: 'letter', extras: Object.freeze([]), order: DEFAULT_ORDER });
+export const DEFAULT_COMPOSITION = Object.freeze({ profileStyle:'interview',quizStyle:'balance',busanStyle:'postcards',playlistStyle:'records',portraitStyle:'slider',palette: 'mist', font: 'letter', textSize: 'original', textScale: 1, lineScale: 1, sectionSpace: 1, sectionTuning: '', lineSpace: 'original', photoTone: 'original', coverFocus: 'original', albumColumns: 'auto', albumRatio: 'auto', ending: 'original', sharing: 'original', calendarMark: 'original', dayPass: 'boarding', motion: 'signature', motionSpeed: 1, motionStrength: 1, spacing: 'balanced', divider: 'none', cover: 'cinema', opening: 'ink', intro: 'letter', date: 'ticket', story: 'chapters', album: 'stack', arrival: 'unfold', gifting: 'card', wishes: 'envelope', navigation: 'dock', guestGuide: 'folded', checklist: 'list', keepsake: 'ticket', promiseStyle: 'lines', noteStyle: 'conversation', thanksStyle: 'letter', extras: Object.freeze([]), order: DEFAULT_ORDER });
 export const CHOICES = Object.freeze({
   profileStyle:[{id:'interview',label:'서로에게 묻는 말',detail:'한 질문씩 넘기는 인터뷰.'},{id:'magazine',label:'두 사람의 작은 매거진',detail:'답과 사진을 차분히 모아 봐요.'}],
   quizStyle:[{id:'balance',label:'두 가지 중에 하나',detail:'답을 고르면 작은 이야기가 열려요.'},{id:'cards',label:'한 장씩 퀴즈',detail:'질문을 카드로 넘기며 맞혀 봐요.'}],
@@ -67,6 +67,10 @@ export const CHOICES = Object.freeze({
     { id: 'glass', label: '사진 위의 편지', detail: '마지막 사진 위에 반투명 편지가 떠오르며 끝나요.' },
     { id: 'letter', label: '사진을 간직한 인사', detail: '작은 사진과 넉넉한 흰 여백으로 인사를 남겨요.' },
   ]),
+  sharing: Object.freeze([
+    { id: 'original', label: '기존 공유 배치', detail: '마지막 인사 아래 공유 동작을 그대로 보여줘요.' },
+    { id: 'airy', label: '가벼운 두 단 공유', detail: '카카오톡을 첫 줄에, 청첩장 공유와 주소 복사를 작은 아이콘과 함께 아래에 둬요.' },
+  ]),
   calendarMark: Object.freeze([
     { id: 'original', label: '지금의 날짜 표시', detail: '기존 달력의 예식일 표시를 유지해요.' },
     { id: 'ring', label: '가느다란 동그라미', detail: '가는 테두리로 3월 6일을 둘러요.' },
@@ -86,6 +90,7 @@ export const CHOICES = Object.freeze({
     { id: 'mono', label: '모노 화이트', detail: '사진의 색은 살리고 글과 선은 담백하게 정리해요.', source: 'MONO · 색감' },
   ]),
   spacing: Object.freeze([
+    { id: 'editorial', label: '정보가 먼저 보이는 여백', detail: '손글씨는 살리고 예식, 지도, 사진과 공유를 읽는 순서에 맞춰 정돈해요.' },
     { id: 'compact', label: '가까운 간격', detail: '장면 사이 여백을 줄여 빠르게 읽어요.' },
     { id: 'balanced', label: '지금의 여백', detail: '현재의 편안한 장면 간격을 유지해요.' },
     { id: 'airy', label: '넉넉한 여백', detail: '장면 사이에 쉬어 갈 공간을 더해요.' },
@@ -156,6 +161,7 @@ export const CHOICES = Object.freeze({
     { id: 'ribbon', label: '이어지는 리본', detail: '가는 선이 두 가족의 이야기를 연결해요.', source: 'NEW · 초대글' },
   ]),
   date: Object.freeze([
+    { id: 'compact', label: '단정한 한 장 달력', detail: '예식 일시가 먼저 읽히고, 달력·저장·카운트다운이 한 장에 이어져요.', source: 'V2 · 예식 날짜' },
     { id: 'ticket', label: '우리의 날짜 카드', detail: '날짜와 달력이 한 장으로 자리 잡아요.', source: 'F · 예식 날짜' },
     { id: 'orbit', label: '하루를 감싸는 궤도', detail: '가는 궤도가 예식 날짜를 부드럽게 감싸요.', source: 'NEW · 예식 날짜' },
     { id: 'flip', label: '넘겨지는 날짜', detail: '날짜 면이 살짝 넘어가며 일정을 펼쳐요.', source: 'NEW · 예식 날짜' },
@@ -170,6 +176,8 @@ export const CHOICES = Object.freeze({
   ]),
   album: Object.freeze([
     { id: 'film', label: '한 컷씩, 필름 사진첩', detail: '필름 프레임 안의 사진을 옆으로 넘겨요. 아래 작은 사진으로도 바로 골라요.', source: 'V2 · NEW' },
+    { id: 'film-compact', label: '여백 있는 필름', detail: '필름 질감과 넘김 효과를 살리고, 작은 프레임 바로 밑에 넘김 버튼을 둬요.', source: 'V2 · 사진첩' },
+    { id: 'print', label: '여백 있는 사진 인화', detail: '밝은 인화지 테두리 안에 사진 전체를 담고, 한 장씩 조용히 넘겨요.', source: 'V2 · 사진첩' },
     { id: 'stack', label: '겹쳐지는 사진', detail: '여러 순간이 한 장의 사진첩으로 모여요.', source: 'F · 사진첩' },
     { id: 'contact', label: '펼쳐지는 필름', detail: '사진들이 가볍게 펼쳐지고 한 장을 골라요.', source: 'G · 사진첩' },
     { id: 'grid', label: '한눈에 보는 사진첩', detail: '모든 순간을 차분한 격자로 살펴봐요.', source: 'VER6 · 사진첩' },
@@ -210,7 +218,7 @@ export const PRESETS = Object.freeze([
   { id: 'photo-edit', label: '05 · 흑백으로 남긴 순간', detail: '흑백 사진, 원본 비율 사진첩, 마지막 사진 편지.', composition: Object.freeze({ ...DEFAULT_COMPOSITION, palette: 'mono', photoTone: 'mono', album: 'masonry', ending: 'glass', cover: 'curtain' }) },
   { id: 'guest-first', label: '06 · 하객을 위한 작은 배려', detail: '당일 패스와 QR 초대를 넣어 필요한 정보를 간직해요.', composition: Object.freeze({ ...DEFAULT_COMPOSITION, dayPass: 'concise', keepsake: 'qr', extras: Object.freeze(['day-pass', 'keepsake']), order: Object.freeze(['invitation', 'day-pass', ...DEFAULT_ORDER.slice(1), 'keepsake']) }) },
 ]);
-export const SECTION_IDS = Object.freeze({ palette: 'invitation', font: 'invitation', textSize: 'invitation', lineSpace: 'invitation', photoTone: 'gallery', coverFocus: 'top', albumColumns: 'gallery', albumRatio: 'gallery', ending: 'closing', calendarMark: 'wedding-day', motion: 'invitation', spacing: 'invitation', divider: 'invitation', cover: 'top', opening: 'top', intro: 'invitation', date: 'wedding-day', story: 'our-story', album: 'gallery', arrival: 'location', gifting: 'accounts', wishes: 'guestbook', navigation: 'location', ...Object.fromEntries(OPTIONAL_SECTIONS.map(section => [section.key, section.id])) });
+export const SECTION_IDS = Object.freeze({ palette: 'invitation', font: 'invitation', textSize: 'invitation', lineSpace: 'invitation', photoTone: 'gallery', coverFocus: 'top', albumColumns: 'gallery', albumRatio: 'gallery', ending: 'closing', sharing: 'closing', calendarMark: 'wedding-day', motion: 'invitation', spacing: 'invitation', divider: 'invitation', cover: 'top', opening: 'top', intro: 'invitation', date: 'wedding-day', story: 'our-story', album: 'gallery', arrival: 'location', gifting: 'accounts', wishes: 'guestbook', navigation: 'location', ...Object.fromEntries(OPTIONAL_SECTIONS.map(section => [section.key, section.id])) });
 export function normalizeExtras(input) {
   const values = typeof input === 'string' ? input.slice(0, 256).split(',') : Array.isArray(input) ? input.slice(0, 32) : [];
   // Canonical order keeps equality and saved records stable regardless of checkbox order.
