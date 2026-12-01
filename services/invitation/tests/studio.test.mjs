@@ -14,7 +14,8 @@ const shot = text => ({ composition: normalizeComposition({ palette: 'rose', mot
 const save = (revision = 0, extra = {}) => ({ action: 'save', operationId: randomUUID(), expectedRevision: revision, id: randomUUID(), expectedDraftRevision: 0, name: '합성 초안', rating: 4, note: '개인 메모', snapshot: shot('초대 문구'), ...extra });
 test('new V2 scene selections persist privately and reach an explicit public release unchanged', async()=>{
   const f=fixture(),a=save();
-  a.snapshot.composition=normalizeComposition({album:'film',dayPass:'receipt',wishes:'polaroid',divider:'breath',extras:['day-pass']});
+  const choices={palette:'paper-rose',font:'print-serif',spacing:'stationery',gifting:'folded',album:'film-compact',date:'compact',sharing:'airy',dayPass:'receipt',wishes:'polaroid',divider:'breath',extras:['day-pass']};
+  a.snapshot.composition={...normalizeComposition(choices),...choices};
   await f.store.change(a,f.member);
   assert.equal((await f.store.published()).release,null);
   assert.deepEqual((await f.store.draft(a.id)).snapshot.composition,a.snapshot.composition);

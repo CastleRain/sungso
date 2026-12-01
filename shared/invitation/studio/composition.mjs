@@ -83,6 +83,10 @@ export const CHOICES = Object.freeze({
   ]),
   palette: Object.freeze([
     { id: 'mist', label: '안개 블루', detail: '지금의 차분한 블루와 맑은 종이색을 유지해요.', source: 'ORIGINAL · 색감' },
+    { id: 'paper', label: '따뜻한 종이 질감', detail: '아이보리 종이와 차분한 장밋빛으로 사진 사이를 잇는 분위기예요.' },
+    { id: 'paper-white', label: '백색 종이 · 먹색', detail: '미색을 덜어낸 흰 종이에 짙은 회색 글씨를 올려요.' },
+    { id: 'paper-rose', label: '분홍 종이 · 말린 장미', detail: '옅은 분홍 바탕과 차분한 장밋빛 제목. 종이 결이 그대로 보여요.' },
+    { id: 'paper-sage', label: '연두 종이 · 세이지', detail: '회녹색 기운이 도는 밝은 종이와 숲빛 포인트로 사진을 받쳐줘요.' },
     { id: 'azure', label: '맑은 블루', detail: '깨끗한 화이트에 조금 더 선명한 파랑을 더해요.', source: 'BLUE · 색감' },
     { id: 'rose', label: '은은한 로즈', detail: '하얀 종이에 조용한 장밋빛을 살짝 담아요.', source: 'ROSE · 색감' },
     { id: 'midnight', label: '밤빛 네이비', detail: '밝은 바탕과 깊은 남색으로 또렷하게 보여요.', source: 'NAVY · 색감' },
@@ -91,6 +95,7 @@ export const CHOICES = Object.freeze({
   ]),
   spacing: Object.freeze([
     { id: 'editorial', label: '정보가 먼저 보이는 여백', detail: '손글씨는 살리고 예식, 지도, 사진과 공유를 읽는 순서에 맞춰 정돈해요.' },
+    { id: 'stationery', label: '인쇄 초대장 구성', detail: '한글 제목, 카드 없는 달력, 한 장씩 보는 사진으로 종이 위의 흐름을 맞춰요.' },
     { id: 'compact', label: '가까운 간격', detail: '장면 사이 여백을 줄여 빠르게 읽어요.' },
     { id: 'balanced', label: '지금의 여백', detail: '현재의 편안한 장면 간격을 유지해요.' },
     { id: 'airy', label: '넉넉한 여백', detail: '장면 사이에 쉬어 갈 공간을 더해요.' },
@@ -129,6 +134,8 @@ export const CHOICES = Object.freeze({
   ]),
   font: Object.freeze([
     { id: 'letter', label: '단정한 편지', detail: '부드러운 리디바탕 본문과 또렷한 함렛 제목.', source: 'ORIGINAL · 글씨체' },
+    { id: 'print-serif', label: '차분한 인쇄 명조', detail: '리디바탕 제목과 고운바탕 본문을 가는 획으로 조합해요.' },
+    { id: 'print-mixed', label: '명조 제목과 담백한 본문', detail: '고운바탕 제목과 SUIT 본문. 안내 문장이 길어도 눈에 잘 들어와요.' },
     { id: 'editorial', label: '또렷한 세리프', detail: '함렛의 단단한 획으로 이름과 문장을 선명하게.', source: 'SERIF · 글씨체' },
     { id: 'modern', label: '가벼운 모던', detail: '정돈된 프리텐다드 본문에 기존 손글씨를 함께.', source: 'MODERN · 글씨체' },
     { id: 'gowun', label: '다정한 고운바탕', detail: '둥글고 부드러운 고운바탕으로 편안한 초대.', source: 'GOWUN · 글씨체' },
@@ -189,6 +196,7 @@ export const CHOICES = Object.freeze({
     { id: 'postcard', label: '부산에서 온 엽서', detail: '엽서 한 장에 장소와 지도를 함께 담아요.', source: 'POSTCARD · 오시는 길' },
   ]),
   gifting: Object.freeze([
+    { id: 'folded', label: '양가 계좌 펼치기', detail: '신랑 측과 신부 측을 따로 펼치고, 받는 분 옆에서 계좌번호를 복사해요.' },
     { id: 'card', label: '받는 분의 카드', detail: '양가와 받는 분을 고르면 한 장의 카드가 바뀌어요.', source: 'ORIGINAL · 마음 전하실 곳' },
     { id: 'ledger', label: '단정한 한 줄', detail: '가벼운 선과 또렷한 계좌 정보로 간결하게 전해요.', source: 'LINE · 마음 전하실 곳' },
     { id: 'letter', label: '마음을 담은 편지', detail: '편지지 위에 받는 분과 계좌를 차분히 펼쳐요.', source: 'LETTER · 마음 전하실 곳' },
