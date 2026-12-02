@@ -107,6 +107,31 @@ test('50 photos can be saved, reopened, and published in the chosen order', asyn
     ...draft.snapshot, content: { photos: [...photos, { ...photos[0], id: 'local_50' }] },
   }), /50장/);
 });
+test('the album batch picks up new releases and excludes draft, bundled, and cover-only photos', async () => {
+  const { store, member } = fixture(), draft = save();
+  const photos = Array.from({ length: 3 }, (_, index) => ({
+    id: 'local_' + index, width: 480, height: 720,
+    src: 'data:image/jpeg;base64,' + Buffer.from([255, 216, 255, index]).toString('base64'),
+  }));
+  draft.snapshot.content = { ...draft.snapshot.content, photos, albumOrder: [photos[0].id],
+    experience: { version: 1, values: { coverPhoto: photos[2].id } } };
+  await store.change(draft, member);
+  assert.deepEqual(await store.albumPreviews(new Set()), { keys: [], previews: {} });
+  const publish = expectedRevision => store.change({ action: 'publish', id: draft.id,
+    operationId: randomUUID(), expectedRevision, expectedDraftRevision: (expectedRevision + 1) / 2 }, member);
+  await publish(1);
+  const first = await store.albumPreviews(new Set());
+  assert.deepEqual(Object.values(first.previews), [photos[0].src]);
+  const second = save(2, { id: draft.id, expectedDraftRevision: 1, snapshot: structuredClone(draft.snapshot) });
+  second.snapshot.content.albumOrder.push(photos[1].id);
+  await store.change(second, member);
+  const excluded = new Set(first.keys);
+  assert.deepEqual(await store.albumPreviews(excluded), { keys: first.keys, previews: {} });
+  await publish(3);
+  const current = await store.albumPreviews(excluded);
+  assert.equal(current.keys.length, 2);
+  assert.deepEqual(Object.values(current.previews), [photos[1].src]);
+});
 test('studio API has the same two-member gate, exact invitation CORS and no public draft writes', async () => {
   const f = fixture(); await f.db.doc('site_members/first').set({ active: true, role: 'sungwoo' }); await f.db.doc('site_members/second').set({ active: true, role: 'sohee' }); await f.db.doc('site_members/denied').set({ active: false, role: 'sohee' });
   const authenticate = createSiteMemberGate({ db: f.db, auth: { async verifyIdToken(token) { if (!['first','second','denied','outsider'].includes(token)) throw Error(); return { uid: token, email: 'fixture@example.test', email_verified: true, firebase: { sign_in_provider: 'google.com' } }; } } });

@@ -1,13 +1,14 @@
 import { createEngagementStore, EngagementError } from './engagement.mjs';
 import { createHash } from 'node:crypto';
 import { normalizeComposition } from '../../../shared/invitation/studio/composition.mjs';
-import { CONTENT_CLOUD_BYTES, normalizeContentDraft } from '../../../shared/invitation/studio/content-draft.mjs';
+import { CONTENT_CLOUD_BYTES, CONTENT_MAX_PHOTOS, normalizeContentDraft } from '../../../shared/invitation/studio/content-draft.mjs';
 
 export const STUDIO_PATH = '/api/invitation/studio';
 export const STUDIO_BODY_LIMIT = 4 * 1024 * 1024;
 const ROOT = 'wedding_studio/sungso_20270306';
 const ID = /^[a-f0-9-]{36}$/i, HASH = /^[a-f0-9]{64}$/;
-export const isStudioRoute = path => new RegExp(`^${STUDIO_PATH}/(?:session|manage|published|draft/[a-f0-9-]{36}|photo/[a-f0-9]{64}|media/[a-f0-9]{64}|engagement|reply|replies)$`, 'i').test(path);
+export const isStudioRoute = path => new RegExp(`^${STUDIO_PATH}/(?:session|manage|published|album-previews|draft/[a-f0-9-]{36}|photo/[a-f0-9]{64}|media/[a-f0-9]{64}|engagement|reply|replies)$`, 'i').test(path);
+const photoPath = new RegExp(`^${STUDIO_PATH}/photo/([a-f0-9]{64})$`);
 export class StudioError extends Error {
   constructor(message, code = 'INVALID_STUDIO', status = 400) { super(message); this.code = code; this.status = status; }
 }
@@ -105,6 +106,33 @@ export function createStudioStore({ db, now = Date.now }) {
       if (!snap.exists) throw Error('MISSING_PHOTO');
       return snap.data().src;
     },
+    async albumPreviews(excluded, resizePhoto) {
+      const { release } = await this.published();
+      const content = release?.snapshot.content;
+      if (!content || content.experience?.values?.hiddenScenes?.split(',').includes('gallery')) return { keys: [], previews: {} };
+      const order = content.albumOrder ? new Set(content.albumOrder) : null;
+      const keys = [...new Set(content.photos.filter(photo => !order || order.has(photo.id)).map(photo => photo.src))].slice(0, CONTENT_MAX_PHOTOS);
+      const missing = keys.filter(key => !excluded.has(key));
+      if (!missing.length) return { keys, previews: {} };
+      const refs = missing.map(key => db.doc(`${ROOT}/photos/${photoPath.exec(key)[1]}`));
+      const files = await (db.getAll ? db.getAll(...refs) : Promise.all(refs.map(ref => ref.get())));
+      const previews = {};
+      for (let start = 0; start < files.length; start += 3) {
+        await Promise.all(files.slice(start, start + 3).map(async file => {
+          const src = file.exists && file.data().src;
+          if (!src) return;
+          const key = `${STUDIO_PATH}/photo/${file.id}`;
+          if (src.length <= 60_000) { previews[key] = src; return; }
+          if (!resizePhoto) return;
+          const encoded = src.slice(src.indexOf(',') + 1);
+          try {
+            const preview = await resizePhoto(Buffer.from(encoded, 'base64'));
+            if (preview.length <= 60_000) previews[key] = 'data:image/webp;base64,' + preview.toString('base64');
+          } catch { /* Leave unsupported older images for the individual photo fallback. */ }
+        }));
+      }
+      return { keys, previews };
+    },
     async change(body, member) {
       if (!body || Object.keys(body).some(k => !['action','operationId','expectedRevision','id','expectedDraftRevision','name','note','rating','snapshot'].includes(k)) || !ID.test(body.operationId || '') || !Number.isSafeInteger(body.expectedRevision) || body.expectedRevision < 0) fail('저장 요청을 확인해 주세요.');
       if (!['save','publish','restore'].includes(body.action)) fail('지원하지 않는 작업이에요.');
@@ -182,6 +210,11 @@ export function createStudioApi({ store, authenticate, resizePhoto }) {
     if (req.method === 'OPTIONS') return res.status(204).end();
     try {
       if (path === STUDIO_PATH + '/published' && req.method === 'GET') return res.status(200).json({ ok: true, ...await store.published() });
+      if (path === STUDIO_PATH + '/album-previews' && req.method === 'GET') {
+        const hashes = (searchParams.get('exclude') || '').split(',').slice(0, CONTENT_MAX_PHOTOS).filter(id => HASH.test(id));
+        const excluded = new Set(hashes.map(id => STUDIO_PATH + '/photo/' + id));
+        return res.status(200).json({ ok: true, ...await store.albumPreviews(excluded, resizePhoto) });
+      }
       if(path===STUDIO_PATH+'/engagement'&&req.method==='GET')return res.status(200).json({ok:true,...await store.engagement.read()});
       if(path.startsWith(STUDIO_PATH+'/media/')&&req.method==='GET'){
         const src=await store.media(path.split('/').pop()),[header,base64]=src.split(','),bytes=Buffer.from(base64,'base64');
