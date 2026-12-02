@@ -6,6 +6,7 @@ import path from 'node:path';
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
+import sharp from 'sharp';
 import { createConfiguredHomehuntApi } from '../server/create-api.mjs';
 import { createFirestoreMaintenance } from '../server/firestore-maintenance.mjs';
 import { readRenderConfiguration } from './config.mjs';
@@ -31,7 +32,13 @@ async function start() {
   const accounts = createAccountApi({store:createAccountStore({db}),authenticate:createSiteMemberGate({db,auth:getAuth(app)})});
   // Daily records and paged motion geometry share the same private member gate.
   const journey = createJourneyApi({ store: createJourneyStore({ db }), authenticate: createSiteMemberGate({ db, auth: getAuth(app) }) });
-  const studio = createStudioApi({ store: createStudioStore({ db }), authenticate: createSiteMemberGate({ db, auth: getAuth(app) }) });
+  const studio = createStudioApi({
+    store: createStudioStore({ db }),
+    authenticate: createSiteMemberGate({ db, auth: getAuth(app) }),
+    resizePhoto: bytes => sharp(bytes, { limitInputPixels: 12_000_000 }).autoOrient()
+      .resize(720, 720, { fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: 74 }).toBuffer(),
+  });
   const server = createRenderServer({ api, guestbook, album, rsvp, accounts, journey, studio });
   const maintenance = createFirestoreMaintenance({ db });
   const clean = () => { void maintenance.runIfDue().catch(() => {}); void rsvpStore.purgeExpired().catch(() => {}); };

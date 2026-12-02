@@ -56,6 +56,33 @@ test('photos round trip privately; only selected current-release raster bytes ar
   await f.store.change({ action: 'restore', id: 'legacy', operationId: randomUUID(), expectedRevision: 2 }, f.member);
   await assert.rejects(f.store.photo(photoKey), { status: 404 });
 });
+test('public display rendition uses the same publication gate and preserves the original', async () => {
+  const { db, store, member } = fixture(), draft = save();
+  draft.snapshot.content.photos = [{ id: 'local_fixture', src: 'data:image/jpeg;base64,/9j/AAAA', width: 10, height: 10 }];
+  draft.snapshot.content.albumOrder = ['local_fixture'];
+  await store.change(draft, member);
+  const bytes = Buffer.from('/9j/AAAA', 'base64');
+  const key = [...db.documents.keys()].find(path => path.includes('/photos/')).split('/').pop();
+  const preview = Buffer.from('webp-fixture');
+  const studio = createStudioApi({ store, async resizePhoto(input) { assert.deepEqual(input, bytes); return preview; } });
+  const server = createRenderServer({ api: (_q, r) => r.status(404).json({ ok: false }), studio });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const url = 'http://127.0.0.1:' + server.address().port + STUDIO_PATH + '/photo/' + key;
+  try {
+    assert.equal((await fetch(url + '?size=display')).status, 404);
+    await store.change({ action: 'publish', id: draft.id, operationId: randomUUID(), expectedRevision: 1, expectedDraftRevision: 1 }, member);
+    const original = await fetch(url);
+    assert.equal(original.headers.get('content-type'), 'image/jpeg');
+    assert.deepEqual(Buffer.from(await original.arrayBuffer()), bytes);
+    const small = await fetch(url + '?size=display', { headers: { Origin: 'https://sungso-wedding.vercel.app' } });
+    assert.equal(small.headers.get('content-type'), 'image/webp');
+    assert.equal(small.headers.get('cache-control'), 'private, no-store');
+    assert.equal(small.headers.get('access-control-allow-origin'), 'https://sungso-wedding.vercel.app');
+    assert.deepEqual(Buffer.from(await small.arrayBuffer()), preview);
+    await store.change({ action: 'restore', id: 'legacy', operationId: randomUUID(), expectedRevision: 2 }, member);
+    assert.equal((await fetch(url + '?size=display')).status, 404);
+  } finally { await new Promise(resolve => server.close(resolve)); }
+});
 test('publication validates bounded content, strips no side-effect flags into a live schema', () => {
   assert.throws(() => validateStudioSnapshot({ ...shot('a'), mode: 'live' }));
   assert.throws(() => validateStudioSnapshot({ ...shot('a'), composition: { mode: 'live' } }));

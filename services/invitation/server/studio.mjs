@@ -171,13 +171,13 @@ export function createStudioStore({ db, now = Date.now }) {
   };
 }
 
-export function createStudioApi({ store, authenticate }) {
+export function createStudioApi({ store, authenticate, resizePhoto }) {
   const buckets=new Map();
   const allowVote=req=>{const key=createHash('sha256').update(String(req.headers['x-forwarded-for']||'').split(',').map(s=>s.trim()).filter(Boolean).at(-1)||req.socket?.remoteAddress||'unknown').digest('hex'),time=Date.now();for(const [k,v]of buckets)if(time-v.at>600000)buckets.delete(k);const bucket=buckets.get(key)||{at:time,count:0};if(buckets.size>=2048&&!buckets.has(key)||++bucket.count>60)throw new StudioError('잠시 후 다시 참여해 주세요.','RATE_LIMIT',429);buckets.set(key,bucket);};
   return async (req, res) => {
     res.setHeader('Cache-Control', 'private, no-store'); res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS'); res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, Range');
-    const path = new URL(req.url, 'http://studio.invalid').pathname;
+    const { pathname: path, searchParams } = new URL(req.url, 'http://studio.invalid');
     if (!isStudioRoute(path)) return res.status(404).json({ ok: false });
     if (req.method === 'OPTIONS') return res.status(204).end();
     try {
@@ -191,8 +191,20 @@ export function createStudioApi({ store, authenticate }) {
         res.setHeader('Content-Length',bytes.length);return res.status(200).end(bytes);
       }
       if (path.startsWith(STUDIO_PATH + '/photo/') && req.method === 'GET') {
-        const src = await store.photo(path.split('/').pop()), [header, bytes] = src.split(',');
-        res.setHeader('Content-Type', header.slice(5, header.indexOf(';'))); return res.status(200).end(Buffer.from(bytes, 'base64'));
+        const src = await store.photo(path.split('/').pop()), [header, encoded] = src.split(',');
+        let bytes = Buffer.from(encoded, 'base64');
+        let contentType = header.slice(5, header.indexOf(';'));
+        if (searchParams.get('size') === 'display' && resizePhoto) {
+          try {
+            bytes = await resizePhoto(bytes);
+            contentType = 'image/webp';
+          } catch {
+            // Older images that cannot be resized are still available in their stored format.
+          }
+        }
+        res.setHeader('Content-Type', contentType);
+        res.setHeader('Content-Length', bytes.length);
+        return res.status(200).end(bytes);
       }
       const publicVote=path===STUDIO_PATH+'/engagement'&&req.method==='POST';
       const member = publicVote?null:await authenticate(req);
