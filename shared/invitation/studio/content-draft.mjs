@@ -1,7 +1,8 @@
 import {normalizeExperience} from './experience-config.mjs';
 /** Portable content. No credentials, endpoint, HTML, or public-write flag is accepted. */
 export const CONTENT_VERSION = 1;
-export const CONTENT_MAX_PHOTOS = 20;
+export const CONTENT_MAX_PHOTOS = 50;
+export const CONTENT_CLOUD_BYTES = 3 * 1024 * 1024;
 export const CONTENT_MAX_BYTES = 10 * 1024 * 1024;
 export const CONTENT_FILE_BYTES = CONTENT_MAX_BYTES + 64 * 1024;
 export const CONTENT_PHOTO_BYTES = 1024 * 1024;
@@ -129,7 +130,7 @@ export function createContentStore(indexedDB = globalThis.indexedDB) {
   };
 }
 
-export async function prepareDraftPhoto(file, { win = globalThis, doc = globalThis.document } = {}) {
+export async function prepareDraftPhoto(file, { win = globalThis, doc = globalThis.document, maxBytes = CONTENT_PHOTO_BYTES } = {}) {
   if (!file || !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 40 * 1024 * 1024 || file.size < 12) throw new Error('40MB 이하의 JPG·PNG·WebP 사진을 선택해 주세요.');
   const header = new Uint8Array(await file.slice(0, 16).arrayBuffer());
   const valid = file.type === 'image/jpeg' ? header[0] === 255 && header[1] === 216 && header[2] === 255
@@ -143,13 +144,22 @@ export async function prepareDraftPhoto(file, { win = globalThis, doc = globalTh
     }
     const width = image.width || image.naturalWidth, height = image.height || image.naturalHeight;
     if (!(width > 0 && height > 0) || width * height > 100_000_000) throw new Error('사진 크기가 너무 커요. 1억 화소 이하 사진을 선택해 주세요.');
-    const scale = Math.min(1, 1440 / Math.max(width, height)), canvas = doc.createElement('canvas');
-    canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));
-    const context = canvas.getContext('2d'); if (!context) throw new Error('사진을 준비하지 못했어요.');
-    context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height); context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    let src = canvas.toDataURL('image/jpeg', .82);
-    if (src.length > CONTENT_PHOTO_BYTES) src = canvas.toDataURL('image/jpeg', .62);
-    validateRaster(src);
-    return { id: `local_${win.crypto.randomUUID()}`, src, width: canvas.width, height: canvas.height };
+    const compact = maxBytes < CONTENT_PHOTO_BYTES;
+    const canvas = doc.createElement('canvas');
+    const edges = compact ? [1080, 840, 640, 480, 360, 280] : [1440];
+    for (const edge of edges) {
+      const scale = Math.min(1, edge / Math.max(width, height));
+      canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));
+      const context = canvas.getContext('2d'); if (!context) throw new Error('사진을 준비하지 못했어요.');
+      context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height); context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      for (const quality of compact ? [.8, .66, .52] : [.82, .62]) {
+        let src = canvas.toDataURL(compact ? 'image/webp' : 'image/jpeg', quality);
+        if (compact && !src.startsWith('data:image/webp;')) src = canvas.toDataURL('image/jpeg', quality);
+        if (src.length > maxBytes) continue;
+        validateRaster(src);
+        return { id: `local_${win.crypto.randomUUID()}`, src, width: canvas.width, height: canvas.height };
+      }
+    }
+    throw new Error('사진을 저장 크기 안에 맞추지 못했어요. 초안에 있는 사진이나 영상 수를 줄여 주세요.');
   } finally { image?.close?.(); if (objectURL) win.URL.revokeObjectURL(objectURL); }
 }

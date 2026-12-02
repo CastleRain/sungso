@@ -89,6 +89,24 @@ test('publication validates bounded content, strips no side-effect flags into a 
   assert.throws(() => validateStudioSnapshot({ ...shot('a'), content: { text: { invitation: 'x'.repeat(601) } } }));
   assert.throws(() => validateStudioSnapshot({ ...shot('a'), content: { photos: [{ id: 'local_x', src: 'data:image/svg+xml;base64,AAAA', width: 10, height: 10 }] } }));
 });
+test('50 photos can be saved, reopened, and published in the chosen order', async () => {
+  const { store, member } = fixture(), draft = save();
+  const photos = Array.from({ length: 50 }, (_, i) => ({
+    id: 'local_' + i, width: 480, height: 720,
+    src: 'data:image/jpeg;base64,' + Buffer.from([255, 216, 255, i]).toString('base64'),
+  }));
+  const albumOrder = photos.map(photo => photo.id).reverse();
+  draft.snapshot.content = { ...draft.snapshot.content, photos, albumOrder };
+  await store.change(draft, member);
+  assert.deepEqual((await store.draft(draft.id)).snapshot.content, draft.snapshot.content);
+  await store.change({ action: 'publish', id: draft.id, operationId: randomUUID(), expectedRevision: 1, expectedDraftRevision: 1 }, member);
+  const published = (await store.published()).release.snapshot.content;
+  assert.equal(published.photos.length, 50);
+  assert.deepEqual(published.albumOrder, albumOrder);
+  assert.throws(() => validateStudioSnapshot({
+    ...draft.snapshot, content: { photos: [...photos, { ...photos[0], id: 'local_50' }] },
+  }), /50장/);
+});
 test('studio API has the same two-member gate, exact invitation CORS and no public draft writes', async () => {
   const f = fixture(); await f.db.doc('site_members/first').set({ active: true, role: 'sungwoo' }); await f.db.doc('site_members/second').set({ active: true, role: 'sohee' }); await f.db.doc('site_members/denied').set({ active: false, role: 'sohee' });
   const authenticate = createSiteMemberGate({ db: f.db, auth: { async verifyIdToken(token) { if (!['first','second','denied','outsider'].includes(token)) throw Error(); return { uid: token, email: 'fixture@example.test', email_verified: true, firebase: { sign_in_provider: 'google.com' } }; } } });

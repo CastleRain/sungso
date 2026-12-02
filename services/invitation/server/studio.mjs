@@ -1,7 +1,7 @@
 import { createEngagementStore, EngagementError } from './engagement.mjs';
 import { createHash } from 'node:crypto';
 import { normalizeComposition } from '../../../shared/invitation/studio/composition.mjs';
-import { normalizeContentDraft } from '../../../shared/invitation/studio/content-draft.mjs';
+import { CONTENT_CLOUD_BYTES, normalizeContentDraft } from '../../../shared/invitation/studio/content-draft.mjs';
 
 export const STUDIO_PATH = '/api/invitation/studio';
 export const STUDIO_BODY_LIMIT = 4 * 1024 * 1024;
@@ -28,7 +28,7 @@ export function validateStudioSnapshot(value) {
   let content;
   try { content = normalizeContentDraft(value.content); } catch (e) { fail(e.message); }
   if (content.photos.some(p => p.src.length > 700000)) fail('공동 저장은 사진 한 장당 700KB까지 가능해요. 사진을 다시 추가하거나 크기를 줄여 주세요.');
-  if (Buffer.byteLength(JSON.stringify(content)) > 3 * 1024 * 1024) fail('공동 초안의 사진·영상·음성은 합계 3MB까지 가능해요. 파일 크기나 수를 줄여 주세요.');
+  if (Buffer.byteLength(JSON.stringify(content)) > CONTENT_CLOUD_BYTES) fail('공동 초안의 사진·영상·음성은 합계 3MB까지 가능해요. 파일 크기나 수를 줄여 주세요.');
   return { composition, content };
 }
 const view = s => ({ revision: s.revision, drafts: s.drafts, releases: s.releases.map(({ snapshot, ...r }) => r), published: s.published });
