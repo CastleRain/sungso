@@ -155,6 +155,10 @@ export const CHOICES = Object.freeze({
     { id: 'cinema', label: '시네마 프레임', detail: '가득 찬 사진이 작은 프레임으로 이어져요.', source: 'F · 다듬은 표지' },
     { id: 'curtain', label: '빛의 커튼', detail: '양쪽으로 빛이 걷히며 두 사람을 보여줘요.', source: 'NEW · 표지' },
     { id: 'aperture', label: '열리는 창', detail: '사진 위의 부드러운 창이 넓게 열려요.', source: 'NEW · 표지' },
+    { id: 'magazine', label: '잡지형', detail: '큰 제호 아래 사진 한 장을 잡지 표지처럼 담아요.', source: '표지 구성' },
+    { id: 'film', label: '필름형', detail: '어두운 필름 띠에 두 장면을 위아래로 이어 놓아요.', source: '표지 구성' },
+    { id: 'type', label: '타이포그래피형', detail: '두 사람의 이름을 크게 쓰고 작은 사진을 곁들여요.', source: '표지 구성' },
+    { id: 'diptych', label: '두 장 분할형', detail: '높이를 엇갈린 사진 두 장을 나란히 놓아요.', source: '표지 구성' },
   ]),
   opening: Object.freeze([
     { id: 'ink', label: '한 획씩 쓰는 편지', detail: '원래의 손글씨를 한 획씩 또렷하게 써 내려가요.', source: 'ORIGINAL · 첫 문구' },
