@@ -1,0 +1,151 @@
+/* One date, one reading surface. These two saved choices already round-trip
+   through drafts, URLs and publication. Other dates keep their own layouts. */
+body[data-date=compact][data-calendar-mark=ring] #wedding-day {
+  --wash-date:color-mix(in srgb,var(--soft) 79%,var(--surface));
+  --rule-date:color-mix(in srgb,var(--accent) 42%,transparent);
+  --date-gutter:clamp(14px,5.2vw,24px);
+  padding-inline:clamp(18px,6.4vw,32px);
+  background-color:transparent;
+}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .date-ticket {
+  display:grid;grid-template-columns:minmax(0,1fr);width:min(100%,350px);justify-items:stretch;
+  gap:0;padding:0;border:0;border-radius:0;background:none;overflow:visible;box-shadow:none;
+}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .section-title {margin-bottom:10px}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .date-face {
+  margin:0;padding:0 0 24px;display:block;text-align:center;background:none;border:0
+}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .date-month {display:none}
+.edition-date {display:none}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .edition-date + .date-copy {display:none}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day :is(.date-copy,.edition-date) {
+  display:block;white-space:normal;text-wrap:balance;word-break:keep-all;
+  font:400 clamp(14px,4vw,16px)/1.75 var(--font);letter-spacing:0;color:var(--ink);margin:0;
+}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .date-copy strong{display:inline;margin:0 0 0 .4em;font:inherit}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day :is(.date-detail,.countdown-band) {display:contents}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .calendar {
+  order:1;box-sizing:border-box;width:100%;max-width:none;border:0;border-radius:10px 10px 0 0;
+  margin:0;padding:22px var(--date-gutter) 0;background:var(--wash-date);color:var(--ink);
+}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .edition-date span {display:inline-block}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .calendar[data-month]::before {
+  content:attr(data-month);display:block;
+  font:400 23px/1.5 var(--font-title);text-align:center;letter-spacing:.04em;color:var(--accent);
+  margin:0 6px 7px;padding:0 0 15px;border-bottom:1px solid var(--rule-date);
+}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day table {font:400 15px/1.25 var(--font);font-variant-numeric:tabular-nums}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day th {color:var(--ink);font-size:13px;height:36px}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day td {height:clamp(36px,10.8vw,42px);padding:0}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day tr>:first-child {color:#a04442}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day tr>:last-child {color:#405790}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .calendar .wedding-day span {
+  background:var(--accent);color:white;border:0;border-radius:50%;width:min(100%,32px);height:auto;aspect-ratio:1;
+  padding:0;box-shadow:none;font-weight:600
+}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .calendar .wedding-day span:after,
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .countdown-label {display:none}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .countdown {
+  order:2;position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:0;border-radius:0 0 10px 10px;background:var(--wash-date);
+  padding:34px calc(var(--date-gutter) + 5px) 24px;margin:0;width:100%;
+}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .countdown:before {
+  content:'';position:absolute;inset:13px calc(var(--date-gutter) + 6px) auto;border-top:1px solid var(--rule-date)
+}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .countdown>div {
+  display:flex;flex-direction:column-reverse;gap:3px;position:relative;min-width:0
+}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .countdown>div+div:before {
+  content:':';position:absolute;left:0;bottom:4px;transform:translateX(-50%);font:18px/1.25 var(--roman);color:var(--muted)
+}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .countdown strong {
+  color:var(--ink);font:500 clamp(21px,6.8vw,26px)/1.25 var(--font);height:auto;letter-spacing:.01em;overflow:visible
+}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .countdown small {
+  font:500 11px/1.45 var(--font);letter-spacing:.07em;color:var(--accent)
+}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .dday {order:3;margin:20px 0 0;line-height:1.8;font-size:14px;color:var(--ink)}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .save-date-action {
+  order:4;min-height:44px;justify-self:center;margin:4px auto 0;color:var(--accent);font-size:14px;
+}
+body[data-date=compact][data-calendar-mark=ring] #wedding-day .save-date-action b {font-size:14px}
+
+/* Classic invitation. Keep edited text, photo crops, map links and touch targets. */
+body[data-spacing=stationery][data-cover=aperture] main.paper :is(.section-title h2,#invitation .script-title) {
+  color:var(--accent);font-size:21px;letter-spacing:.035em;line-height:1.55
+}
+body[data-spacing=stationery][data-cover=aperture] main.paper .section {padding-inline:clamp(18px,6.4vw,32px)}
+body[data-spacing=stationery][data-cover=aperture][data-intro=letter] #invitation .section-inner {
+  display:grid;grid-template-columns:minmax(0,1fr);position:relative;max-width:355px
+}
+body[data-spacing=stationery][data-cover=aperture][data-intro=letter] #invitation .script-title {margin-bottom:28px}
+body[data-spacing=stationery][data-cover=aperture][data-intro=letter] #invitation .invitation-copy {
+  width:100%;max-width:none;margin:0;padding:30px 14px 20px;border:1px solid var(--line);border-bottom:0;
+  border-radius:9px 9px 0 0;line-height:2.15;font-size:15px;word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty
+}
+body[data-spacing=stationery][data-cover=aperture][data-intro=letter] #invitation .family-lines {
+  display:grid;justify-content:center;gap:12px;max-width:none;width:100%;margin:0;padding:12px 10px 28px;
+  border:1px solid var(--line);border-top:0;border-radius:0 0 9px 9px
+}
+body[data-spacing=stationery][data-cover=aperture][data-intro=letter] #invitation .family-person {
+  display:flex;align-items:baseline;justify-content:center;gap:13px;word-break:keep-all;flex-wrap:wrap
+}
+body[data-spacing=stationery][data-cover=aperture][data-intro=letter] #invitation .family-person p {font-size:14px;line-height:1.65;margin:0;gap:6px}
+body[data-spacing=stationery][data-cover=aperture][data-intro=letter] #invitation .family-person p:first-child span {display:inline;font-size:inherit}
+body[data-spacing=stationery][data-cover=aperture][data-intro=letter] #invitation .family-person strong {color:var(--accent);font-size:17px}
+body[data-spacing=stationery][data-cover=aperture][data-album=grid] #gallery #gallery-grid {
+  --album-gap:4px;gap:4px
+}
+body[data-spacing=stationery][data-cover=aperture][data-album=grid] #gallery #gallery-grid .gallery-photo {
+  border:0;box-shadow:none;background:none;padding:0
+}
+body[data-spacing=stationery][data-cover=aperture][data-album=grid][data-album-columns=auto][data-album-ratio=auto] #gallery #gallery-grid {
+  grid-template-columns:repeat(6,minmax(0,1fr));
+}
+body[data-spacing=stationery][data-cover=aperture][data-album=grid][data-album-columns=auto][data-album-ratio=auto] #gallery #gallery-grid .gallery-photo {
+  grid-column:span 2;aspect-ratio:1/1.12
+}
+body[data-spacing=stationery][data-cover=aperture][data-album=grid][data-album-columns=auto][data-album-ratio=auto] #gallery #gallery-grid :is(.gallery-photo:nth-child(5n+4),.gallery-photo:nth-child(5n+5),.gallery-photo:nth-child(5n+1):last-child) {
+  grid-column:span 3
+}
+body[data-spacing=stationery][data-cover=aperture][data-album=grid][data-album-columns=auto][data-album-ratio=auto] #gallery #gallery-grid .gallery-photo:is(:nth-child(5n+1):last-child,:nth-child(5n+4):last-child) {
+  grid-column:span 6;aspect-ratio:1
+}
+body[data-spacing=stationery][data-cover=aperture][data-album=grid][data-album-columns=auto][data-album-ratio=auto] #gallery #gallery-grid .gallery-photo:last-child img {object-position:center 60%}
+body[data-spacing=stationery][data-cover=aperture][data-album=grid][data-album-columns=auto][data-album-ratio=auto] #gallery #gallery-grid:has(>.gallery-photo:last-child:nth-child(5n+2)) .gallery-photo:nth-last-child(-n+2) {grid-column:span 3}
+body[data-spacing=stationery][data-cover=aperture] #location .arrival-title .venue {font-size:18px;line-height:1.7;word-break:keep-all}
+body[data-spacing=stationery][data-cover=aperture] #location .arrival-title .venue br {display:none}
+body[data-spacing=stationery][data-cover=aperture] #location .arrival-title .venue strong {display:inline;margin-left:.42em;font:inherit}
+body[data-spacing=stationery][data-cover=aperture] #location .arrival-title .address {font-size:14px;margin-top:6px;word-break:keep-all}
+body[data-spacing=stationery][data-cover=aperture] #location .map-frame {border-radius:9px;overflow:hidden;aspect-ratio:1.48}
+body[data-spacing=stationery][data-cover=aperture] #location .arrival-card .map-apps {
+  border-radius:24px;border:1px solid var(--line);padding:0;gap:0;align-items:center;overflow:hidden;
+  margin:18px auto 0;max-width:345px;background:var(--surface)
+}
+body[data-spacing=stationery][data-cover=aperture] #location .arrival-card .map-apps>:is(a,button) {
+  min-height:46px;border:0;background:none;box-shadow:none;font-size:clamp(11px,3.1vw,13px);position:relative
+}
+body[data-spacing=stationery][data-cover=aperture] #location .arrival-card .map-apps>:is(a,button)+*:before {
+  content:'';position:absolute;left:0;height:16px;border-left:1px solid var(--line)
+}
+body[data-spacing=stationery][data-cover=aperture] #location .arrival-card .map-apps>:focus-visible {outline-offset:-4px}
+
+/* Keep the preview badge in the toolbar strip above the section heading. */
+body[data-date=compact][data-calendar-mark=ring] .studio-demo-notice {
+  top:calc(14px + var(--safe-top,0px));right:66px;padding:5px 10px;max-width:calc(100vw - 146px)
+}
+body[data-date=compact][data-calendar-mark=ring] .studio-demo-notice small {display:none}
+@media(max-height:700px){
+  body[data-date=compact][data-calendar-mark=ring] main.paper #wedding-day {padding-block:18px 46px;scroll-margin-top:0}
+  body[data-date=compact][data-calendar-mark=ring] #wedding-day .calendar {padding-top:10px}
+  body[data-date=compact][data-calendar-mark=ring] #wedding-day .calendar[data-month]::before {padding-bottom:8px;font-size:18px;margin-bottom:0}
+  body[data-date=compact][data-calendar-mark=ring] #wedding-day td {height:36px}
+  body[data-date=compact][data-calendar-mark=ring] #wedding-day .date-face {padding-bottom:15px}
+  body[data-date=compact][data-calendar-mark=ring] #wedding-day .countdown {padding-block:22px 13px}
+  body[data-date=compact][data-calendar-mark=ring] #wedding-day .countdown:before {top:8px}
+  body[data-date=compact][data-calendar-mark=ring] #wedding-day .dday {margin-top:8px}
+  body[data-date=compact][data-calendar-mark=ring] #wedding-day .section-title {margin-bottom:4px}
+  body[data-date=compact][data-calendar-mark=ring] #wedding-day .calendar th {height:29px}
+  body[data-date=compact][data-calendar-mark=ring] #wedding-day .save-date-action {margin:0 auto}
+}

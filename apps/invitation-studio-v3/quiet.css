@@ -1,0 +1,103 @@
+/* A spacious print layout. Keep overrides local to the chosen composition. */
+body[data-layout=quiet][data-palette=mist] {
+  --ink:#424547!important; --paper:#fdfdfc!important; --soft:#f3f6f8!important;
+  --muted:#636e76!important; --accent:#506e85!important; --line:#e5e9eb!important;
+}
+body[data-layout=quiet] main.paper {
+  background:var(--paper);
+}
+body[data-layout=quiet] main.paper>.section:not(.hero) {
+  padding-block:clamp(45px,13vw,68px);
+  background:transparent;
+}
+body[data-layout=quiet] main.paper :is(.section-title h2,#invitation h2,.closing-section .script-title) {
+  font-size:22px; font-weight:400; letter-spacing:.035em; color:var(--accent);
+}
+body[data-layout=quiet] main.paper :is(#gallery,#guestbook,#location) .section-title {margin-bottom:30px}
+body[data-layout=quiet] .hero:not([data-spread]) .hero-eyebrow {display:none}
+body[data-layout=quiet] .hero-photo:after {
+  background:linear-gradient(180deg,#10202e55,transparent 38%,transparent 50%,#13243399 94%);
+}
+body[data-layout=quiet] .hero:not([data-spread]) .hero-details {bottom:11%}
+body[data-layout=quiet] .hero:not([data-spread]) .hero-names {font-size:clamp(22px,6.6vw,28px);gap:14px;letter-spacing:.09em}
+body[data-layout=quiet] .hero .hero-date {margin-top:12px;font-size:14px;gap:10px}
+body[data-layout=quiet] .hero .hero-date>span:first-child {font-size:16px}
+body[data-layout=quiet] .hero .hero-venue {margin-top:0;border:0;min-height:44px}
+body[data-layout=quiet] .hero-scroll span {display:none}
+body[data-layout=quiet] .hero-scroll {min-width:44px;min-height:44px;bottom:8px}
+body[data-layout=quiet] main.paper #invitation .invitation-copy {
+  margin:36px auto 0; font-size:16px; line-height:2.25; word-break:keep-all;
+}
+body[data-layout=quiet] main.paper #invitation .family-lines {
+  display:grid;grid-template-columns:1fr;gap:13px;margin:38px auto 0;border:0;padding:0;
+}
+body[data-layout=quiet] #invitation .family-lines>:not(.family-person),
+body[data-layout=quiet] #invitation .family-person small {display:none}
+body[data-layout=quiet] main.paper #invitation .family-person {
+  display:flex;align-items:baseline;justify-content:center;gap:14px;flex-wrap:wrap;
+}
+body[data-layout=quiet] main.paper #invitation .family-person>p:first-child {font-size:14px;color:var(--muted)}
+body[data-layout=quiet] #invitation .family-person>p:last-child {margin:0}
+body[data-layout=quiet] #invitation .family-person strong {font-size:19px;color:var(--accent);letter-spacing:.02em}
+body[data-layout=quiet][data-date=compact][data-calendar-mark=original] main #wedding-day {
+  .date-ticket {display:flex;flex-direction:column;align-items:stretch;overflow:visible}
+  .date-face {padding:0 0 30px}
+  .date-face .date-copy {font:400 16px/1.8 var(--font-body,StudioSuit);word-break:keep-all}
+  .date-detail {display:contents}
+  .calendar {width:100%;max-width:none;border:none;background:var(--soft);padding:26px 5% 0;border-radius:10px 10px 0 0}
+  .calendar>p.sr-only {text-align:center;position:static;width:auto;height:auto;margin:0 0 14px;clip-path:none;color:var(--accent);font:22px/1.5 var(--font-title)}
+  .calendar table {border-block:1px solid var(--line);width:100%}
+  .calendar :is(td,th) {height:40px;font-size:14px}
+  .calendar td.wedding-day span {display:inline-grid;place-items:center;border-radius:50%;width:31px;height:31px;background:var(--accent);color:var(--paper);border:0;box-shadow:none}
+  .calendar td.wedding-day span:after,.calendar td.wedding-day span:before {display:none}
+  .countdown-band {background:var(--soft);padding:22px 0 26px;margin:0;border-radius:0 0 10px 10px}
+  .countdown-label {display:none}
+  .countdown {max-width:252px;margin:auto}
+  .countdown small {font-size:11px;letter-spacing:.06em}
+  .save-date-action {order:3;margin:14px auto 0;min-height:44px}
+}
+body[data-layout=quiet][data-album=grid][data-album-columns=auto] main.paper #gallery .gallery-grid {
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;
+}
+body[data-layout=quiet][data-album=grid][data-album-columns=auto] main.paper #gallery .gallery-grid>button {
+  grid-column:span 2;aspect-ratio:4/5;border:0;padding:0;box-shadow:none;
+}
+body[data-layout=quiet][data-album=grid][data-album-columns=auto] main.paper #gallery .gallery-grid>button:nth-child(-n+2){grid-column:span 3}
+body[data-layout=quiet][data-album=grid][data-album-columns=auto] main.paper #gallery .gallery-grid>button:only-child{grid-column:1/-1}
+body[data-layout=quiet][data-album=grid][data-album-columns=auto] #gallery .gallery-grid>button:nth-child(n+6),
+body[data-layout=quiet][data-album=grid][data-album-columns=auto] #gallery .gallery-grid>button>span {display:none}
+body[data-layout=quiet] #location .arrival-title .venue {font-size:17px}
+body[data-layout=quiet] #location .arrival-title .address {font-size:14px}
+body[data-layout=quiet] #location .arrival-card .map-apps {
+  display:flex;width:100%;box-sizing:border-box;gap:0;border-radius:28px;border:1px solid var(--line);margin:17px auto 0;padding:0 5px
+}
+body[data-layout=quiet] #location .arrival-card .map-apps>:is(a,button) {
+  flex:1;flex-wrap:nowrap;white-space:nowrap;min-width:0;gap:4px;padding:0;background:none;border:0;box-shadow:none;min-height:46px;
+}
+body[data-layout=quiet] #location .arrival-card .map-apps .map-label {font-size:clamp(11px,3vw,13px);white-space:nowrap}
+body[data-layout=quiet] #location .arrival-card .location-actions {margin:2px auto}
+body[data-layout=quiet] #location .journey {margin-top:10px}
+.quiet-route {display:none}
+body[data-layout=quiet][data-arrival=unfold] #location .quiet-route {
+  display:flex;width:100%;justify-content:space-between;align-items:center;
+  min-height:52px;border-top:1px solid var(--line);font-size:14px;color:var(--ink)
+}
+body[data-layout=quiet][data-arrival=unfold] .quiet-route[aria-expanded=false]+.journey {display:none}
+body[data-layout=quiet] #guestbook #guestbook-form textarea {background:none;min-height:80px;height:90px;border-bottom:1px solid var(--line)}
+body[data-layout=quiet] #guestbook #guestbook-form:not(:focus-within) .character-count {visibility:hidden}
+body[data-layout=quiet] main.paper .closing-section {padding-bottom:108px}
+
+body[data-layout=quiet][data-arrival=unfold] #location .quiet-route:has(+.journey[hidden]) {display:none}
+body[data-layout=quiet][data-arrival=unfold] #location .arrival-card {
+  display:flex;flex-direction:column;align-items:stretch;
+}
+body[data-layout=quiet][data-arrival=unfold] #location .arrival-card .arrival-title {order:-2;padding:0}
+body[data-layout=quiet][data-arrival=unfold] #location .arrival-card .location-actions {order:-1;margin:0 auto 12px}
+body[data-layout=quiet] #location .quiet-route::after {content:'＋'}
+body[data-layout=quiet] #location .quiet-route[aria-expanded=true]::after {content:'−'}
+body[data-layout=quiet] main.paper #invitation {padding-block:68px 60px}
+body[data-layout=quiet] main.paper .closing-section:has(.closing-copy:not(:empty)) .script-title {display:none}
+body[data-layout=quiet] main.paper .closing-section .closing-copy {font-size:16px;line-height:2;word-break:keep-all}
+body[data-layout=quiet] #guestbook-refresh {font-size:13px;min-height:44px}
+body[data-layout=quiet][data-album=grid][data-album-columns=auto] main.paper #gallery .gallery-grid>button:nth-child(3):last-child {grid-column:span 6;aspect-ratio:3/2}
+body[data-layout=quiet][data-album=grid][data-album-columns=auto] main.paper #gallery .gallery-grid:has(>button:nth-child(4):last-child)>button {grid-column:span 3}

@@ -1,0 +1,12 @@
+{
+  "name": "sungso-workspace",
+  "private": true,
+  "scripts": {
+    "build:studio-v3": "node scripts/run-studio-v3.mjs",
+    "dev:studio-v3": "node scripts/run-studio-v3.mjs --serve"
+  },
+  "devDependencies": {
+    "es-module-lexer": "1.7.0",
+    "esbuild": "0.28.2"
+  }
+}

@@ -1,0 +1,49 @@
+/* Keep the guest invitation in a portrait column on wide screens. */
+.closing-section .closing-actions {
+  flex-wrap: wrap;
+  gap: 8px clamp(10px, 3vw, 24px);
+}
+
+.closing-actions > button,
+#album-open,
+.location-actions > .text-action {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* Wrap the date and time as whole groups if the available width is small. */
+.hero-date {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.hero-date > span {
+  white-space: nowrap;
+}
+
+.calendar td > span {
+  max-inline-size: 100%;
+}
+
+@media screen and (min-width: 540px) {
+  body {
+    --portrait-paper: 480px;
+  }
+
+  main.paper {
+    max-width: var(--portrait-paper);
+  }
+
+  main.paper > .hero {
+    height: clamp(600px, calc(100svh - 40px), 760px);
+  }
+
+  main.paper > .hero .hero-letter {
+    left: 10%;
+    width: 80%;
+  }
+
+  #sound-dock {
+    right: max(16px, calc((100vw - var(--portrait-paper)) / 2 + 16px));
+  }
+}

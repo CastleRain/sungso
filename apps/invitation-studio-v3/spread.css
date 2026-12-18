@@ -1,0 +1,101 @@
+/* Print covers. The content rows grow for longer names, personal greetings
+   and the large-type guest option, with a minimum crop for the photograph. */
+.hero :is(.issue-line,.issue-title,.paired-photo){display:none}
+body main.paper>.hero[data-spread]{
+  --edge-ink:color-mix(in srgb,var(--ink) 30%, transparent);
+  display:grid;justify-items:center;align-items:center;
+  position:relative;grid-template-columns:minmax(0,1fr);
+  padding:calc(40px + var(--safe-top,0px)) 6% 26px;
+  gap:clamp(10px,2svh,20px);height:auto;min-height:min(100svh,920px);
+  grid-template-rows:auto auto minmax(240px,1fr) auto;
+  background:var(--paper) url('../assets/texture/paper-grain.png');color:var(--ink);
+  clip-path:none;container-type:inline-size;
+}
+body main.paper>.hero[data-spread]::before,body main.paper>.hero[data-spread]::after,
+body main.paper>.hero[data-spread] :is(.hero-eyebrow,.hero-scroll,.upper-aperture-edge),
+body main.paper>.hero[data-spread] .hero-photo:after,
+body main.paper>.hero[data-spread] .hero-details:before,
+body:has(.hero[data-spread]) .studio-demo-notice{display:none}
+body main.paper>.hero[data-spread] .hero-letter:before{display:none}
+body main.paper>.hero[data-spread] :is(.hero-letter,.hero-details){background:none}
+body main.paper>.hero[data-spread] .hero-photo img{object-fit:cover}
+body main.paper>.hero[data-spread=film] .hero-photo:after,body main.paper>.hero[data-spread=magazine] .hero-photo:after{display:block;content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 54%,#101d2463)}
+body main.paper>.hero[data-spread] :is(.hero-photo,.hero-details,.hero-letter,.paired-photo){
+  position:relative;inset:auto;max-width:none;min-width:0;min-height:0;
+  width:100%;color:inherit;text-shadow:none;filter:none;clip-path:none;
+}
+body main.paper>.hero[data-spread] :is(.hero-photo,.paired-photo){
+  align-self:stretch;height:auto;transform:none;border-radius:0;overflow:hidden;
+}
+body main.paper>.hero[data-spread] :is(.hero-photo,.paired-photo)>img{
+  display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transform:scale(calc(1 + var(--upper-cover,0) * .045));pointer-events:none;
+  -webkit-touch-callout:none;user-select:none
+}
+body main.paper>.hero[data-spread].with-pair .paired-photo{display:block}
+body main.paper>.hero[data-spread] .hero-letter{width:42%;line-height:0;color:var(--accent)}
+body main.paper>.hero[data-spread] .hero-letter h1{line-height:0}
+body main.paper>.hero[data-spread] .hero-details{padding:0;align-self:center}
+body main.paper>.hero[data-spread] .hero-names{font-size:clamp(21px,7cqi,29px);line-height:1.4;letter-spacing:.1em;gap:4cqi;overflow-wrap:anywhere}
+body main.paper>.hero[data-spread] .hero-names span{font-size:1.22em;font-weight:400}
+body main.paper>.hero[data-spread] .hero-date{font-size:clamp(13px,4cqi,16px);gap:11px;margin-top:8px;flex-wrap:wrap;row-gap:0}
+body main.paper>.hero[data-spread] .hero-date>span:first-child{font-size:1.13em}
+body main.paper>.hero[data-spread] .hero-date>span+span{border-color:var(--edge-ink);padding-left:11px}
+body main.paper>.hero[data-spread] .hero-venue{margin:0;padding:8px 0;min-height:44px;color:inherit;word-break:keep-all;overflow-wrap:anywhere;border-color:var(--edge-ink)}
+body main.paper>.hero[data-spread] .music-notice{inset-block-start:calc(10px + var(--safe-top,0px));max-width:calc(100% - 86px)}
+body main.paper>.hero[data-spread] .intro-skip{color:inherit;bottom:6px}
+body:has(.hero[data-spread]) #sound-dock[data-on-cover=true] .sound-toggle{background:var(--accent);color:var(--surface)}
+.hero[data-spread] .issue-title,.hero[data-spread] .issue-line{display:block;font:500 11px/1.3 var(--roman);letter-spacing:.2em;z-index:2}
+.hero[data-spread] .issue-line{font-size:10px;letter-spacing:.17em}
+body main.paper>.hero[data-spread=magazine]{grid-template-columns:1fr 1fr;gap:9px 0;grid-template-rows:auto auto minmax(268px,1fr) auto}
+.hero[data-spread=magazine] .issue-line{grid-area:1/1/2/-1;justify-self:start;margin-top:17px}
+.hero[data-spread=magazine] .issue-title{grid-area:2/1/3/-1;width:100%;font:500 17.4cqi/1 var(--roman);letter-spacing:-.065em;text-align:center;border-top:1px solid currentColor;padding:7px 0 4px}
+body main.paper>.hero[data-spread=magazine] .hero-photo{grid-area:3/1/4/-1}
+body main.paper>.hero[data-spread=magazine] .hero-letter{grid-area:3/1/4/-1;justify-self:end;align-self:end;color:white;width:49%;margin:0 5% 6% 0;filter:drop-shadow(0 1px 5px #2229)}
+body main.paper>.hero[data-spread=magazine] .hero-details{grid-area:4/1/5/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;border-top:1px solid currentColor;padding-top:12px}
+body main.paper>.hero[data-spread=magazine] .hero-names{font-size:clamp(19px,6.5cqi,26px);gap:.3em;letter-spacing:.04em}
+body main.paper>.hero[data-spread=magazine] .hero-date{flex-direction:column;align-items:flex-end;margin:0;line-height:1.5}
+body main.paper>.hero[data-spread=magazine] .hero-date>span+span{border:0;padding:0}
+body main.paper>.hero[data-spread=magazine] .hero-venue{border:0;justify-content:start}
+body main.paper>.hero[data-spread=film]{
+  background:#1c201e;color:#f6f2e9;--edge-ink:#f6f2e948;grid-template-rows:auto minmax(186px,1.2fr) minmax(145px,.88fr) auto;gap:9px;
+  padding-inline:7%;padding-top:calc(61px + var(--safe-top,0px))
+}
+.hero[data-spread=film] .issue-line{grid-area:1/1;justify-self:end;color:#dec7a0;letter-spacing:.08em}
+.hero[data-spread=film] .issue-title{grid-area:1/1;justify-self:start;letter-spacing:.12em}
+body main.paper>.hero[data-spread=film] :is(.paired-photo,.hero-photo){width:91%}
+body main.paper>.hero[data-spread=film] .hero-photo{grid-area:2/1/4/2}
+body main.paper>.hero[data-spread=film].with-pair .hero-photo{grid-row:2}
+.hero[data-spread=film] .paired-photo{grid-area:3/1}
+body main.paper>.hero[data-spread=film]:after{content:"";display:block;grid-area:2/1/4/2;position:relative;inset:auto;width:100%;height:100%;pointer-events:none;z-index:2;background:repeating-linear-gradient(#e8dcc8 0 6px,transparent 6px 18px) left/7px 100% no-repeat,repeating-linear-gradient(#e8dcc8 0 6px,transparent 6px 18px) right/7px 100% no-repeat;opacity:.72}
+body main.paper>.hero[data-spread=film] .hero-letter{grid-area:2/1;align-self:end;width:48%;color:white;filter:drop-shadow(0 1px 4px #1119);margin-bottom:4%}
+.hero[data-spread=film] .hero-details{grid-area:4/1}
+body main.paper>.hero[data-spread=film] .hero-details{padding-top:10px}
+body main.paper>.hero[data-spread=film] .hero-names span{color:#dec7a0}
+body main.paper>.hero[data-spread=type]{grid-template-rows:auto auto minmax(195px,1fr) auto;gap:15px}
+.hero[data-spread=type] .issue-title{grid-area:1/1;margin-top:14px}
+.hero[data-spread=type] .issue-line{display:none}
+body main.paper>.hero[data-spread=type] .hero-details{grid-area:2/1;padding-bottom:8px}
+body main.paper>.hero[data-spread=type] .hero-names{font-size:clamp(36px,16cqi,68px);letter-spacing:-.065em;gap:3cqi;line-height:1.55;font-weight:400}
+body main.paper>.hero[data-spread=type] .hero-names span{font-size:.92em;color:var(--accent)}
+body main.paper>.hero[data-spread=type] .hero-date{margin-top:12px;border-top:1px solid var(--edge-ink);padding-top:16px}
+body main.paper>.hero[data-spread=type] .hero-photo{grid-area:3/1;width:min(73%,34svh);border-radius:50%;outline:1px solid var(--edge-ink);outline-offset:5px}
+body main.paper>.hero[data-spread=type] .hero-letter{grid-area:4/1;width:51%;margin:12px auto 4px}
+body main.paper>.hero[data-spread=diptych]{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 7px;padding-inline:4%;grid-template-rows:auto auto minmax(260px,1fr) auto}
+.hero[data-spread=diptych] .issue-line{display:none}
+.hero[data-spread=diptych] .issue-title{grid-area:1/1/2/-1;margin-top:14px}
+body main.paper>.hero[data-spread=diptych] .hero-letter{grid-area:2/1/3/-1;width:61%}
+body main.paper>.hero[data-spread=diptych] .hero-photo{grid-area:3/1/4/-1}
+body main.paper>.hero[data-spread=diptych].with-pair .hero-photo{grid-column:1;margin-bottom:clamp(30px,7svh,62px)}
+body main.paper>.hero[data-spread=diptych] .paired-photo{grid-area:3/2;margin-top:clamp(30px,7svh,62px)}
+body main.paper>.hero[data-spread=diptych].with-pair :is(.hero-photo,.paired-photo){height:calc(100% - clamp(30px,7svh,62px));max-height:106cqi;align-self:center}
+body main.paper>.hero[data-spread=diptych].with-pair .hero-photo{translate:0 -3%}
+body main.paper>.hero[data-spread=diptych] .paired-photo{translate:0 3%}
+body main.paper>.hero[data-spread=diptych] .paired-photo img{object-position:55% 50%}
+body main.paper>.hero[data-spread=diptych] .hero-details{grid-area:4/1/5/-1;padding-top:10px}
+body[data-photo-tone=mono] .hero .paired-photo img{filter:grayscale(1)}
+body[data-photo-tone=soft] .hero .paired-photo img{filter:brightness(1.04) saturate(.87)}
+@media(max-height:640px){
+ body main.paper>.hero[data-spread]{padding-bottom:12px;gap:7px;min-height:100svh}
+ body main.paper>.hero[data-spread=film]{grid-template-rows:auto minmax(150px,1fr) minmax(134px,.9fr) auto}
+}

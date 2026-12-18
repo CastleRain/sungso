@@ -1,0 +1,108 @@
+{
+  "preserved": {
+    "version": "3.5.0",
+    "commit": "b5e6f1a33c7f7d1c13d9954bd42dff0aa89e3921",
+    "sourceTree": "d21a148f82284ec5e6b3acd1735dc817d0ea2ce0",
+    "url": "https://castlerain.github.io/sungso/invitation-v3/",
+    "note": "VER3 source unchanged. Public album and guestbook data remain shared, not frozen snapshots."
+  },
+  "next": {
+    "version": "4.0.0",
+    "path": "apps/invitation-v4",
+    "url": "https://castlerain.github.io/sungso/invitation-v4/"
+  },
+  "history": [
+    {
+      "version": "4.0.0",
+      "commit": "f69cfc82ec49288c322dd3bed283a91fca960de6",
+      "path": "apps/invitation-v4",
+      "url": "https://castlerain.github.io/sungso/invitation-v4/"
+    },
+    {
+      "version": "5.0.0",
+      "path": "apps/invitation-v5",
+      "url": "https://castlerain.github.io/sungso/invitation-v5/",
+      "commit": "e9ed9d6c86d3f7c5df43ea88c6c5f1ed8c7f9ba6",
+      "pagesRun": "39436500078",
+      "deployment": "success"
+    },
+    {
+      "version": "5.1.0",
+      "path": "apps/invitation-v5",
+      "url": "https://castlerain.github.io/sungso/invitation-v5/",
+      "deployment": "success",
+      "commit": "f6cd28a82f5d6a980f3fecfd4f2a7fd7048708c7",
+      "pagesRun": "39439810691"
+    },
+    {
+      "version": "5.2.0",
+      "path": "apps/invitation-v5",
+      "url": "https://castlerain.github.io/sungso/invitation-v5/",
+      "deployment": "success",
+      "commit": "55f414881641758e5c840bfd29894c47056be517",
+      "pagesRun": "39444453545"
+    },
+    {
+      "version": "5.3.0",
+      "path": "apps/invitation-v5",
+      "url": "https://castlerain.github.io/sungso/invitation-v5/",
+      "deployment": "success",
+      "commit": "710930fd9d42a4af178addf0c843e4f851805503",
+      "pagesRun": "39449675092"
+    },
+    {
+      "version": "5.4.0",
+      "path": "apps/invitation-v5",
+      "url": "https://castlerain.github.io/sungso/invitation-v5/",
+      "deployment": "success",
+      "commit": "f99664505f48c07787fa679a0faf0df8829df98f",
+      "pagesRun": "39453140637"
+    },
+    {
+      "version": "5.5.0",
+      "path": "apps/invitation-v5",
+      "url": "https://castlerain.github.io/sungso/invitation-v5/",
+      "deployment": "success",
+      "commit": "b04eb0d220a16a207d1303d331ec1eb19efb4f42",
+      "pagesRun": "39457140552"
+    },
+    {
+      "version": "5.5.1",
+      "path": "apps/invitation-v5",
+      "url": "https://castlerain.github.io/sungso/invitation-v5/",
+      "deployment": "success",
+      "commit": "426ce229451b28d17ca0ac5ca2a5f4dff932067d",
+      "pagesRun": "39459004742"
+    },
+    {
+      "version": "6.0.0",
+      "path": "apps/invitation-v6",
+      "url": "https://sungso-wedding.vercel.app/v6/",
+      "branch": "codex/invitation-v6",
+      "preservedRoot": "https://sungso-wedding.vercel.app/",
+      "preservedTree": "9cadc286b6696f78d2dc0c61764d412502d78489",
+      "deployment": "success",
+      "commit": "0f0f3de3a39032c3c53f1f00ebf7159621020417",
+      "vercelDeployment": "dpl_77VcDQNVUBbsett9uokscaQqPZ5f"
+    }
+  ],
+  "latest": {
+    "version": "5.6.0",
+    "path": "apps/invitation-v5",
+    "url": "https://castlerain.github.io/sungso/invitation-v5/",
+    "deployment": "success",
+    "commit": "328de3c285adf3cd7b6ff38b4e3444c907a27645",
+    "pagesRun": "39460924915"
+  },
+  "separateEdition": {
+    "version": "6.1.0",
+    "path": "apps/invitation-v6",
+    "url": "https://sungso-wedding.vercel.app/v6/",
+    "branch": "codex/invitation-v6",
+    "preservedRoot": "https://sungso-wedding.vercel.app/",
+    "preservedTree": "9cadc286b6696f78d2dc0c61764d412502d78489",
+    "deployment": "success",
+    "commit": "8068785dc5475f0ce24387e9faa96fe037208be9",
+    "vercelDeployment": "dpl_7CxCpxtWssDrfCA2xxHwagG2B5Av"
+  }
+}

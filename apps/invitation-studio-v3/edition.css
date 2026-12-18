@@ -1,0 +1,125 @@
+/* A letterpress cover uses two portable choices, print spacing + arched aperture. */
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] main.paper>.hero{
+  --trim:color-mix(in srgb,var(--accent) 42%,transparent);
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;
+  padding:calc(47px + var(--safe-top,0px)) 0 22px;box-sizing:border-box;gap:clamp(10px,2svh,18px);
+  color:var(--ink);background:var(--paper) url('../assets/texture/paper-grain.png');
+  clip-path:none;min-height:620px;
+}
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero::before{
+  content:'';position:absolute;inset:11px;pointer-events:none;border:1px solid var(--trim);
+  outline:1px solid var(--line);outline-offset:3px
+}
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero::after,
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero .hero-details:before,
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero .upper-aperture-edge,
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero .hero-photo:after{display:none}
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] main.paper .hero .hero-letter{
+  position:relative;inset:auto;width:min(66%,30svh);min-width:175px;grid-area:1/1;filter:none;color:var(--accent);
+}
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero .hero-eyebrow{
+  font:500 10px/1.7 var(--roman);letter-spacing:.23em;color:var(--muted);margin:0 0 10px;
+}
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero-letter h1{line-height:0}
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero .hero-photo{
+  grid-area:2/1;position:relative;inset:auto;width:min(74%,37svh);height:100%;max-height:100%;
+  border-radius:50% 50% 2px 2px / 36% 36% 2px 2px;
+  outline:1px solid var(--trim);outline-offset:5px;
+  transform:translateY(calc(var(--upper-cover,0) * -6px));box-shadow:0 6px 14px color-mix(in srgb,var(--ink) 10%,transparent)
+}
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero .hero-photo>img{display:block;transform:scale(calc(1 + var(--upper-cover,0) * .08))}
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero .hero-details{
+  position:relative;grid-area:3/1;inset:auto;width:90%;text-shadow:none;color:var(--ink);padding:4px 0;
+}
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero .hero-names{
+  font-size:clamp(21px,3svh,28px);gap:20px;line-height:1.45;overflow-wrap:anywhere
+}
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero .hero-names span{font-size:28px;color:var(--accent)}
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero .hero-date{font-size:14px;gap:12px;margin-top:9px}
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero .hero-date>span:first-child{font-size:17px}
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero .hero-date>span+span{border-color:var(--trim);padding-left:12px}
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero .hero-venue{margin:0;color:var(--muted);padding:7px 0;max-width:94%;word-break:keep-all;overflow-wrap:anywhere}
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero .hero-scroll{display:none}
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] #sound-dock[data-on-cover=true] .sound-toggle{background:var(--accent);color:var(--surface)}
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero .music-notice{inset-block-start:calc(13px + var(--safe-top,0px));max-width:calc(100% - 86px)}
+body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero .intro-skip{color:var(--accent);bottom:20px}
+@media(max-height:620px){
+ body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] main.paper .hero .hero-photo{width: min(65%,216px)}
+}
+/* Optional first scene. Only locks the page while an explicit modal is open. */
+html.mail-active,html.mail-active body{overflow:hidden;overscroll-behavior:none}
+body dialog.first-letter{
+ --grain:url('../assets/texture/paper-grain.png');--rim:color-mix(in srgb,var(--accent) 26%,transparent);
+ font-family:var(--font);position:fixed;inset:0;box-sizing:border-box;padding:0;
+ width:min(100vw,480px);max-width:100%;height:100vh;height:100dvh;max-height:none;
+ border:0;border-radius:0;margin:auto;overflow:auto;text-align:center;
+ background:var(--grain),linear-gradient(168deg,var(--paper),var(--soft));color:var(--ink);
+}
+.first-letter::backdrop{background:var(--outer)}
+.first-letter .mail-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;min-height:100%;padding:60px 0 84px}
+.first-letter .mail-title{font:clamp(37px,11vw,55px)/1.5 var(--script);color:var(--accent);margin:10px 0}
+.first-letter .mail-label{font:13px/1.6 var(--roman);letter-spacing:.21em}
+.first-letter .mail-skip{position:absolute;top:max(10px,env(safe-area-inset-top));right:15px;min-height:46px;padding:8px 12px;font:14px var(--font);color:inherit;text-decoration:underline;text-underline-offset:6px}
+.first-letter button:focus-visible{outline:2px solid currentColor;outline-offset:5px}
+.first-letter .mail-hint{font:15px/1.9 var(--font);margin:12px 0 0}
+.first-letter .mail-art{width:min(76%,325px,54vh);min-width:222px;position:relative;aspect-ratio:1;display:grid;align-items:center;perspective:1000px}
+/* The poster is frame one. Keep the seal centred even in short previews. */
+body dialog.first-letter.folded-mail{color:#363c32;background:#d7d3cd;overflow:hidden}
+.folded-mail .mail-stage {position:relative;height:100%;padding:0;isolation:isolate}
+.folded-mail .mail-art,.folded-mail .mail-wax,.folded-mail .mail-film {
+  display:block;position:absolute;inset:0;width:100%;height:100%;min-width:0;aspect-ratio:auto;
+  margin:0;padding:0;border:0;background:transparent;perspective:none
+}
+.folded-mail .mail-art {z-index:-1}
+.folded-mail .mail-film {object-fit:cover;pointer-events:none}
+.folded-mail .mail-wax {cursor:pointer;touch-action:manipulation}
+.folded-mail .mail-wax:focus-visible {outline-offset:-10px;color:#4a6348}
+.folded-mail.unsealed .mail-wax:disabled {cursor:default;opacity:1}
+.folded-mail .mail-label,.folded-mail .mail-title,.folded-mail .mail-hint {
+  pointer-events:none;position:absolute;margin:0;color:inherit;transition:opacity .24s ease
+}
+.folded-mail .mail-title{top:18%;font-size:clamp(30px,min(11vw,6vh),52px)}
+.folded-mail .mail-label{top:14%;font:500 12px var(--font)}
+.folded-mail .mail-hint {bottom:14%;font-size:14px;letter-spacing:.03em}
+.folded-mail .mail-skip {color:#393f33;background:#fdfaf066;border-radius:22px;text-decoration:none}
+.folded-mail .mail-signature {display:none}
+.folded-mail.unsealed :is(.mail-label,.mail-title,.mail-hint) {opacity:0}
+.folded-mail.print-only .mail-art {opacity:0;transition:opacity .32s}
+.folded-mail.print-only .mail-signature {display:grid;gap:12px;animation:letter-signed .35s ease both}
+.folded-mail.print-only .mail-signature strong {font:24px var(--font-title)}
+.folded-mail.closing-film,.folded-mail.closing-film::backdrop {opacity:0;transition:opacity .38s}
+@keyframes letter-signed{from{opacity:0;transform:translateY(9px)}}
+@media(max-aspect-ratio:9/16) {
+  .folded-mail .mail-film{object-fit:contain;height:auto;aspect-ratio:9/16;top:50%;transform:translateY(-50%);mask-image:linear-gradient(transparent,#000 16% 84%,transparent)}
+}
+@media(max-height:500px){
+  .folded-mail .mail-label,.folded-mail .mail-title {display:none}
+  .folded-mail .mail-hint {bottom:4%;background:#ffffffaf;padding:4px 8px;border-radius:6px}
+}
+@keyframes mail-leave{to{opacity:0;transform:translateY(-14px)}}
+body dialog.first-letter.star-mail{
+ background:radial-gradient(ellipse at 52% 40%,var(--accent),transparent 70%),var(--night);color:var(--paper)
+}
+.star-mail .mail-title{color:inherit}
+.star-mail .mail-art{touch-action:none;isolation:isolate}
+.star-mail .mail-art:before,.star-mail .mail-art:after{
+ content:'';position:absolute;inset:-8%;z-index:-1;pointer-events:none;opacity:.52;
+ background:radial-gradient(circle, currentColor 1px,transparent 1.4px) 8px 4px/63px 89px;
+ mask-image:radial-gradient(ellipse,black 30%,transparent 74%)
+}
+.star-mail .mail-art:after{transform:rotate(31deg);background-size:90px 41px;opacity:.32}
+.star-mail .mail-art svg{position:absolute;width:100%;height:100%;inset:0;stroke:currentColor;stroke-width:.32;fill:none;opacity:.72}
+.star-mail .mail-star,.star-mail .star-sign{
+ display:grid;place-items:center;position:absolute;width:64px;height:64px;
+ margin:-32px 0 0 -32px;color:inherit;font:38px/1 Georgia,serif;border:0;
+ text-shadow:0 0 15px currentColor;animation:star-breathe 2.4s ease-in-out infinite;background:transparent
+}
+.star-mail .mail-star{border-radius:50%}
+.star-mail .mail-star[aria-pressed=true]{animation:none;color:var(--tint);font-size:44px}
+.star-mail .mail-star[aria-pressed=true]:after{position:absolute;content:'';inset:9px;border:1px solid currentColor;border-radius:50%;opacity:.45}
+.star-mail .star-sign{top:73%;left:50%;opacity:0;animation:none;transition:opacity .4s}
+.star-mail.unsealed .star-sign{opacity:1}
+.star-mail.unsealed .mail-stage{animation:mail-leave .34s .77s ease both}
+.star-mail.unsealed .mail-title,.star-mail.unsealed .mail-label{opacity:1}
+@keyframes star-breathe{50%{text-shadow:0 0 23px currentColor,0 0 6px var(--tint);opacity:.7}}
+@media(prefers-reduced-motion:reduce){.first-letter *{animation:none!important;transition:none!important}}
