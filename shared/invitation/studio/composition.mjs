@@ -94,6 +94,7 @@ export const CHOICES = Object.freeze({
     { id: 'mono', label: '모노 화이트', detail: '사진의 색은 살리고 글과 선은 담백하게 정리해요.', source: 'MONO · 색감' },
   ]),
   spacing: Object.freeze([
+    { id: 'quiet', label: '클래식 에디토리얼', detail: '두 줄 가족 소개, 여유로운 달력과 화보형 사진첩으로 이어져요.' },
     { id: 'editorial', label: '정보가 먼저 보이는 여백', detail: '손글씨는 살리고 예식, 지도, 사진과 공유를 읽는 순서에 맞춰 정돈해요.' },
     { id: 'stationery', label: '인쇄 초대장 구성', detail: '한글 제목, 카드 없는 달력, 한 장씩 보는 사진으로 종이 위의 흐름을 맞춰요.' },
     { id: 'compact', label: '가까운 간격', detail: '장면 사이 여백을 줄여 빠르게 읽어요.' },

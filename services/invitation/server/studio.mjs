@@ -182,6 +182,10 @@ export function createStudioStore({ db, now = Date.now }) {
             if (!meta || meta.revision !== body.expectedDraftRevision) throw new StudioError('확인한 초안이 변경되었어요. 다시 불러와 확인해 주세요.', 'CONFLICT', 409);
             const draft = await tx.get(db.doc(`${ROOT}/drafts/${body.id}`));
             snapshot = draft.data().snapshot; label = meta.name;
+            // Early V3 drafts recorded this value in private metadata.
+            if (meta.note?.startsWith('[V3:quiet] ')) {
+              snapshot.composition.spacing = 'quiet';
+            }
           } else if (body.id === 'legacy') { legacy = true; label = '기존 VER5.6'; }
           else {
             const release = old.releases.find(r => r.id === body.id);
