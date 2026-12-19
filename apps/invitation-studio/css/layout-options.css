@@ -386,4 +386,4 @@ body[data-spacing="stationery"] #guestbook #guestbook-write::after { display:non
 body[data-spacing="stationery"] #guestbook #guestbook-write > b {
   display:none;
 }
-body[data-spacing="stationery"] .closing-section { padding-bottom:118px; }
+body[data-spacing="stationery"] .closing-section { padding-bottom:144px; }
