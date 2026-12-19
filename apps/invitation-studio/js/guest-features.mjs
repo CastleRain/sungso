@@ -40,7 +40,7 @@ async function setupCardAccounts(adapter) {
       });
       if (previewOnly) { button.disabled = true; button.textContent = '계좌 미리보기'; button.setAttribute('aria-label', `${account.relation} 계좌 미리보기`); }
       row.append(owner, number, button);
-      if(account.payUrl){const pay=new URL(account.payUrl);if(pay.protocol==='https:'&&pay.hostname==='qr.kakaopay.com'){const link=document.createElement('a');link.href=pay.href;link.textContent='카카오페이로 마음 전하기 ↗';link.target='_blank';link.rel='noopener';row.append(link);}}
+      if(account.payUrl){const pay=new URL(account.payUrl);if(pay.protocol==='https:'&&pay.hostname==='qr.kakaopay.com'){const link=document.createElement('a');link.href=pay.href;link.textContent='카카오페이로 마음 전하기';link.target='_blank';link.rel='noopener';row.append(link);}}
       panel.append(row);
     }
     $$('[data-account-side]').forEach(button => {

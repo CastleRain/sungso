@@ -13,6 +13,12 @@ export function recipientIndex(index, length) {
   return length ? Math.max(0, Math.min(length - 1, Math.trunc(Number(index) || 0))) : -1;
 }
 
+const SECTION_LABELS = Object.freeze({
+  invitation: '초대글', 'wedding-day': '예식일', location: '오시는 길',
+  'our-story': '우리 이야기', gallery: '사진첩', accounts: '마음 전하기',
+  guestbook: '축하 편지', 'guest-guide': '하객 안내', 'day-checklist': '체크리스트', keepsake: '안내 카드',
+});
+
 /** Native document scroll drives short, independent scenes. No wheel interception or frame loop. */
 export function mountExperience({ doc = document, win = window, enabled = true, variant, gallery, includeGallery = true, includeUpper = true } = {}) {
   let active = Boolean(enabled), scrollEnabled = true, frame = 0, destroyed = false;
@@ -37,10 +43,14 @@ export function mountExperience({ doc = document, win = window, enabled = true, 
     const height = win.innerHeight, hero = cover?.getBoundingClientRect();
     const dateRect = date?.getBoundingClientRect(), arrivalRect = arrival?.getBoundingClientRect(), journeyRect = journey?.getBoundingClientRect();
     const current = visibleCurrentSection(all('main > section[id]'),height);
-    dock?.classList.toggle('is-cover', Boolean(hero && hero.bottom > height * .35));
-    const selected = current === 'gallery' ? 'gallery' : current === 'location' ? 'location' : current === 'wedding-day' ? 'wedding-day' : '';
+    const onCover = Boolean(hero && hero.bottom > height * .35);
+    dock?.classList.toggle('is-cover', onCover);
+    const selected = onCover ? '' : current === 'gallery' ? 'gallery' : current === 'location' ? 'location' : current === 'wedding-day' ? 'wedding-day' : '';
     all('[data-dock]').forEach(link => link.setAttribute('aria-current', String(link.dataset.dock === selected)));
-    query('#quick-menu-toggle')?.setAttribute('aria-current', String(Boolean(current && !selected)));
+    const menuToggle = query('#quick-menu-toggle');
+    menuToggle?.setAttribute('aria-current', String(Boolean(!onCover && current && !selected)));
+    const menuLabel = menuToggle?.querySelector?.('span');
+    if (menuLabel) menuLabel.textContent = (!onCover && !selected && SECTION_LABELS[current]) || '목차';
     const total = Math.max(1, doc.documentElement.scrollHeight - height);
     dock?.style.setProperty('--reading', String(clamp(win.scrollY / total)));
     if (!active || !scrollEnabled) return;

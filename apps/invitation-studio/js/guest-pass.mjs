@@ -80,13 +80,13 @@ export function mountGuestPass({ doc = document, win = window, wedding = {}, com
     element('p', 'guest-pass-subway', '지하철 1·3호선 연산역 7번 출구 인근', card);
     const routes = element('nav', 'guest-pass-maps', undefined, card); routes.setAttribute('aria-label', '당일 패스 지도 앱');
     const query = encodeURIComponent(clean(wedding.venueSearchName) || clean(wedding.venue));
-    anchor('', '네이버지도 ↗', `https://map.naver.com/p/search/${query}`, routes, true);
-    anchor('', '카카오맵 ↗', 'https://place.map.kakao.com/24484800', routes, true);
-    const tmap = button('', '티맵 ↗', routes); tmap.dataset.open = 'tmap-dialog'; tmap.setAttribute('aria-haspopup', 'dialog');
+    anchor('', '네이버지도', `https://map.naver.com/p/search/${query}`, routes, true);
+    anchor('', '카카오맵', 'https://place.map.kakao.com/24484800', routes, true);
+    const tmap = button('', '티맵', routes); tmap.dataset.open = 'tmap-dialog'; tmap.setAttribute('aria-haspopup', 'dialog');
     element('p', 'receipt-only receipt-signature', 'See you on our day', card);
     const actions = element('div', 'guest-pass-actions', undefined, inner);
     const copy = button('', '주소 복사', actions); copy.id = 'guest-pass-copy'; copy.disabled = !clean(wedding.address);
-    anchor('', '자세한 오시는 길 →', '#location', actions);
+    anchor('', '자세한 오시는 길', '#location', actions);
     const status = element('p', 'guest-pass-status', '', inner); status.setAttribute('role', 'status');
     listen(copy, 'click', async () => {
       if (disposed || copy.disabled) return;
@@ -107,8 +107,8 @@ export function mountGuestPass({ doc = document, win = window, wedding = {}, com
     qrCanvas.setAttribute('role', 'img'); qrCanvas.setAttribute('aria-label', '현재 선택한 청첩장 조합을 여는 QR 코드');
     element('p', 'invitation-qr-caption', '카메라로 비추면 이 청첩장이 열려요.', qrPanel);
     const actions = element('div', 'invitation-qr-actions', undefined, qrPanel);
-    qrSave = button('', 'QR 이미지 저장 ↓', actions); qrSave.id = 'invitation-qr-save';
-    qrOpen = anchor('', '청첩장 새로 열기 ↗', PREVIEW_URL, actions, true);
+    qrSave = button('', 'QR 이미지 저장', actions); qrSave.id = 'invitation-qr-save';
+    qrOpen = anchor('', '청첩장 새로 열기', PREVIEW_URL, actions, true);
     qrStatus = element('p', 'invitation-qr-status', '', qrPanel); qrStatus.setAttribute('role', 'status');
     listen(qrSave, 'click', async () => {
       if (disposed || !activeQr || qrSave.disabled) return;

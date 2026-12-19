@@ -10,9 +10,9 @@ function mountSpread(doc,win){
     toggle.setAttribute('aria-controls',routes.id);
     const paint=open=>{
       toggle.setAttribute('aria-expanded',String(open));
-      toggle.textContent=open?'교통편 안내 접기':'지하철 · 자가용 안내';
+      toggle.textContent=open?'지하철 · 자가용 안내':'지하철 · 자가용 안내 보기';
     };
-    paint(false);
+    paint(true);
     toggle.onclick=()=>paint(toggle.getAttribute('aria-expanded')!=='true');
     routes.before(toggle);
   }
@@ -53,7 +53,8 @@ function mountSpread(doc,win){
     const firstSrc=assetKey(main.dataset.publishedSrc||main.getAttribute('src'));
     const next=(kind==='diptych'||kind==='film')&&photos.find(p=>p.id!==v.coverPhoto&&p.src&&assetKey(p.src)!==firstSrc&&p.src!==main.src);
     if(next){
-      if(img.getAttribute('src')!==next.src)img.src=next.src;
+      const nextSrc=next.thumb||next.fullDisplay||next.display||next.src;
+      if(img.getAttribute('src')!==nextSrc)img.src=nextSrc;
       hero.classList.toggle('with-pair',!img.complete||img.naturalWidth>0);
     }else{partial();img.removeAttribute('src');}
   }

@@ -68,7 +68,7 @@ export function mountPhotoFinishScenes({ doc = document, win = window, gallery, 
     const photos = Array.isArray(gallery?.photos) ? gallery.photos : [];
     const selected = photos.at(-1);
     const hero = doc.querySelector('.hero-photo')?.querySelector('img');
-    const src = selected?.src || hero?.getAttribute('src') || '';
+    const src = selected?.thumb || selected?.display || selected?.fullDisplay || selected?.src || hero?.getAttribute('src') || '';
     if (src && src !== imageSource) {
       imageSource = src; failed = false;
       image.src = src;

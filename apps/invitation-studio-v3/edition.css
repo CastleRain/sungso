@@ -3,7 +3,7 @@ body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] main
   --trim:color-mix(in srgb,var(--accent) 42%,transparent);
   display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;
   padding:calc(47px + var(--safe-top,0px)) 0 22px;box-sizing:border-box;gap:clamp(10px,2svh,18px);
-  color:var(--ink);background:var(--paper) url('../assets/texture/paper-grain.png');
+  color:var(--ink);background:var(--paper);
   clip-path:none;min-height:620px;
 }
 body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .hero::before{
@@ -49,17 +49,17 @@ body[data-spacing=stationery]:not([data-layout=quiet])[data-cover=aperture] .her
 /* Optional first scene. Only locks the page while an explicit modal is open. */
 html.mail-active,html.mail-active body{overflow:hidden;overscroll-behavior:none}
 body dialog.first-letter{
- --grain:url('../assets/texture/paper-grain.png');--rim:color-mix(in srgb,var(--accent) 26%,transparent);
+ --rim:color-mix(in srgb,var(--accent) 26%,transparent);
  font-family:var(--font);position:fixed;inset:0;box-sizing:border-box;padding:0;
  width:min(100vw,480px);max-width:100%;height:100vh;height:100dvh;max-height:none;
  border:0;border-radius:0;margin:auto;overflow:auto;text-align:center;
- background:var(--grain),linear-gradient(168deg,var(--paper),var(--soft));color:var(--ink);
+ background:linear-gradient(168deg,var(--paper),var(--soft));color:var(--ink);
 }
 .first-letter::backdrop{background:var(--outer)}
 .first-letter .mail-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;min-height:100%;padding:60px 0 84px}
 .first-letter .mail-title{font:clamp(37px,11vw,55px)/1.5 var(--script);color:var(--accent);margin:10px 0}
 .first-letter .mail-label{font:13px/1.6 var(--roman);letter-spacing:.21em}
-.first-letter .mail-skip{position:absolute;top:max(10px,env(safe-area-inset-top));right:15px;min-height:46px;padding:8px 12px;font:14px var(--font);color:inherit;text-decoration:underline;text-underline-offset:6px}
+.first-letter .mail-skip{position:absolute;top:max(10px,env(safe-area-inset-top));right:15px;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);font:13px var(--font);color:inherit;text-decoration:none}
 .first-letter button:focus-visible{outline:2px solid currentColor;outline-offset:5px}
 .first-letter .mail-hint{font:15px/1.9 var(--font);margin:12px 0 0}
 .first-letter .mail-art{width:min(76%,325px,54vh);min-width:222px;position:relative;aspect-ratio:1;display:grid;align-items:center;perspective:1000px}

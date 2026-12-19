@@ -71,7 +71,7 @@ export function mountCrop(api,runtime){
      if(budget<6000)throw Error('공동 저장 용량을 확인해 주세요.');
      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
      if(!blob)throw Error('사진을 다시 선택해 주세요.');
-     const photo=await prepareDraftPhoto(blob,{maxBytes:Math.min(170000,budget)});
+     const photo=await prepareDraftPhoto(blob,{maxBytes:Math.min(110000,budget)});
      if(state!==job||!dialog.open)return;
      if(api.read().currentContent!==before)throw Error('초안이 바뀌어 중단했어요. 사진을 다시 열어 주세요.');
      await api.loadSnapshot({composition:api.read().composition,content:replacePhoto(before,photos,id,photo)});

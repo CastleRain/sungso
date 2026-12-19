@@ -26,9 +26,9 @@ export function mountExpandedScenes({doc=document,win=window,config,gallery,adap
   const el=(tag,cls,copy)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(copy!==undefined)n.textContent=copy;return n;};
   const button=(label,fn)=>{const b=el('button','expanded-action',label);b.type='button';b.onclick=fn;return b;};
   const link=(label,url)=>{const a=el('a','expanded-action',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;};
-  const photo=id=>gallery.photos.find(p=>p.id===id)||(()=>{const p=config.publication?.snapshot.content.photos?.find(p=>p.id===id);return p?{...p,src:API+p.src}:null;})();
+  const photo=id=>gallery.photos.find(p=>p.id===id)||(()=>{const p=config.publication?.snapshot.content.photos?.find(p=>p.id===id);return p?{...p,src:API+p.src,fullDisplay:API+p.src+'?size=display'}:null;})();
   const media=id=>current.media.find(m=>m.id===id)?.src||'';
-  const img=id=>{const p=photo(id);if(!p)return null;const image=el('img');image.src=p.src;image.alt='두 사람의 사진';image.loading='lazy';return image;};
+  const img=id=>{const p=photo(id);if(!p)return null;const image=el('img');image.src=p.thumb||p.fullDisplay||p.display||p.src;image.alt='두 사람의 사진';image.loading='lazy';return image;};
   function box(id,target){if(boxes.has(id))return boxes.get(id);const n=el('div','expanded-content');n.dataset.expanded=id;doc.querySelector(target)?.append(n);boxes.set(id,n);created.push(n);return n;}
   for(const [id,title,label]of SCENES){const section=el('section','section optional-section expanded-section');section.id=id;section.hidden=true;const inner=el('div','section-inner'),header=el('header','section-title');header.append(el('p','eyebrow',label),el('h2','',title));inner.append(header,el('div','expanded-cards'));section.append(inner);doc.querySelector('main.paper').insertBefore(section,doc.querySelector('.closing-section'));created.push(section);const nav=el('a','',label);nav.href='#'+id;nav.dataset.jump='';nav.dataset.optionalNav=id;nav.hidden=true;doc.querySelector('.quick-nav')?.append(nav);created.push(nav);}
   const mediaController=mountExpandedMedia({doc,win,motion:()=>motion()&&selected.motion!=='still',photo,media,photos:()=>gallery.photos,getOpening:()=>selected.opening});
@@ -39,7 +39,7 @@ export function mountExpandedScenes({doc=document,win=window,config,gallery,adap
     const w=effectiveWedding({...baseWedding,groom:text.groom,bride:text.bride,title:`${text.groom} · ${text.bride}의 결혼식`},current);Object.assign(config.wedding,w);
     const f=formatWedding(w.startsAt),d=new Date(w.startsAt),parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(d).split('-');
     setNodes('.date-copy,.quick-date',`${f.date} ${f.weekday}\n${f.time}`);setNodes('.date-six',parts[2]);setNodes('.date-month',new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'long'}).format(d).toUpperCase()+' '+parts[0]);
-    const hero=doc.querySelector('.hero-date');hero.replaceChildren(el('span','',`${parts.join('. ')} · ${f.weekday}`),el('span','',f.time));setNodes('.hero-venue',`${w.venue} · ${w.room} ↗`);setNodes('#quick-menu>.quick-date+p',`${w.venue} · ${w.room}`);
+    const hero=doc.querySelector('.hero-date');hero.replaceChildren(el('span','',`${parts.join('. ')} · ${f.weekday}`),el('span','',f.time));setNodes('.hero-venue',`${w.venue} · ${w.room}`);setNodes('#quick-menu>.quick-date+p',`${w.venue} · ${w.room}`);
     const venue=doc.querySelector('.venue');venue.replaceChildren(doc.createTextNode(w.venue),el('br'),el('strong','',w.room));setNodes('.address,.guest-pass-address',w.address);setNodes('.guest-pass-venue',w.venue);setNodes('.guest-pass-room',w.room);setNodes('.guest-pass-date',f.date);setNodes('.guest-pass-time',`${f.weekday} · ${f.time}`);setNodes('.guest-pass-names',`${w.groom} & ${w.bride}`);
     const facts={names:`${w.groom} & ${w.bride}`,date:f.dateKorean,dateShort:f.date,time:f.time,venue:w.venue,room:w.room,address:w.address};for(const n of doc.querySelectorAll('[data-keepsake-fact]'))if(facts[n.dataset.keepsakeFact])n.textContent=facts[n.dataset.keepsakeFact];
     const dateCell=doc.querySelector('.calendar tbody');dateCell.replaceChildren();const year=Number(parts[0]),month=Number(parts[1]),day=Number(parts[2]),start=new Date(Date.UTC(year,month-1,1)).getUTCDay(),days=new Date(Date.UTC(year,month,0)).getUTCDate();
@@ -62,7 +62,7 @@ export function mountExpandedScenes({doc=document,win=window,config,gallery,adap
   function practical(){const v=current.values,w=config.wedding;
     const family=doc.querySelectorAll('.family-person');['groom','bride'].forEach((side,i)=>{const p=family[i]?.querySelector('p');if(p)p.textContent=`${v[side+'FatherLate']?'故 ':''}${text[side+'Father']} · ${v[side+'MotherLate']?'故 ':''}${text[side+'Mother']}의 ${v[side+'Relation']}`;});
     const contacts=box('contacts','#invitation .section-inner');contacts.replaceChildren();contacts.hidden=v.contactMode==='hide';for(const row of current.lists.contacts||[]){if(!row.name||!row.phone||v.contactMode==='parents'&&['groom','bride'].includes(row.role))continue;const line=el('div','contact-line');line.append(el('span','',row.name),link('전화 ↗','tel:'+row.phone.replace(/[^\d+]/g,'')),link('문자 ↗','sms:'+row.phone.replace(/[^\d+]/g,'')));contacts.append(line);}
-    const guide=box('practical','#location .section-inner');guide.replaceChildren();for(const [key,label]of [['parking','주차 안내'],['dining','식사 안내'],['bus','버스 안내'],['ktx','KTX로 오시는 길'],['airport','공항에서 오시는 길']])if(v[key]){const details=el('details','practical-note');details.append(el('summary','',label),el('p','',v[key]));guide.append(details);}
+    const guide=box('practical','#location .section-inner');guide.replaceChildren();for(const [key,label]of [['parking','주차 안내'],['dining','식사 안내'],['bus','버스 안내'],['ktx','KTX로 오시는 길'],['airport','공항에서 오시는 길']])if(v[key]){const details=el('details','practical-note');details.open=true;details.append(el('summary','',label),el('p','',v[key]));guide.append(details);}
     for(const floor of current.lists.floors||[])if(floor.floor&&floor.name){const row=el('div','floor-row');row.append(el('b','',floor.floor),el('span','',floor.name),el('small','',floor.detail));guide.append(row);}
     const extra=box('guest-guide','#guest-guide .section-inner');extra.replaceChildren();for(const [key,label]of [['charter','전세버스'],['reception','피로연']])if(v[key])extra.append(el('h3','',label),el('p','',v[key]));if(v.flowers)extra.append(el('p','flowers-note','축하해 주시는 마음만으로 충분합니다. 화환은 정중히 사양합니다.'));
     const timeline=box('timeline','#wedding-day .section-inner');timeline.replaceChildren();for(const row of current.lists.timeline||[])if(row.time&&row.title){const item=el('div','timeline-row');item.append(el('time','',row.time),el('b','',row.title),el('p','',row.detail));timeline.append(item);}
@@ -73,7 +73,7 @@ export function mountExpandedScenes({doc=document,win=window,config,gallery,adap
     if(v.personalized&&query.get('for')==='parents'&&!doc.documentElement.classList.contains('large-text'))doc.getElementById('text-size-toggle').click();
     const heroPhoto=photo(v.coverPhoto),heroImage=doc.querySelector('.hero-photo img');
     if (heroPhoto) {
-      const src = originalHero.dataset?.publishedSrc === heroPhoto.src ? originalHero.src : heroPhoto.src;
+      const src = originalHero.dataset?.publishedSrc === heroPhoto.src ? originalHero.src : (heroPhoto.fullDisplay || heroPhoto.display || heroPhoto.thumb || heroPhoto.src);
       if (heroImage.src !== src) heroImage.src = src;
       heroImage.removeAttribute('srcset');
     } else {

@@ -5,9 +5,8 @@
   max-height: calc(100dvh - max(28px, env(safe-area-inset-top) + env(safe-area-inset-bottom) + 14px));
   padding: 23px clamp(18px, 6vw, 32px) 24px;
   border: 1px solid var(--letter-rule);
-  border-radius: 4px 4px 8px 8px;
-  background: var(--paper) url("../assets/texture/paper-grain.png") repeat;
-  background-size: 192px;
+  border-radius: 6px 6px 10px 10px;
+  background: var(--surface, var(--paper));
   transform-origin: 50% 72%;
 }
 #guestbook-composer.letter-composer::backdrop {
@@ -76,19 +75,19 @@
   width: 100%;
   min-width: 0;
   color: var(--ink);
-  font-size: 16px;
+  font-size: 15px;
   padding: 6px 2px;
   border: 0;
   border-bottom: 1px solid var(--letter-rule);
   outline-offset: 2px;
 }
 #guestbook-form #guest-message {
-  line-height: 26px;
-  min-height: 110px;
-  padding-block: 0 6px;
-  background: repeating-linear-gradient(transparent 0 25px, var(--letter-rule) 25px 26px);
-  background-attachment: local;
-  border-bottom: 0;
+  line-height: 1.75;
+  min-height: 108px;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--soft) 65%, #fff);
+  border: 1px solid var(--line);
+  border-radius: 6px;
   resize: vertical;
   overflow-wrap: anywhere;
 }
@@ -99,28 +98,33 @@
   outline: 1px solid var(--accent);
 }
 #guestbook-form :is(.character-count,#guest-public-note) { color: var(--muted); font-size: 12px; line-height: 1.55; }
-#guest-public-note { margin: 9px 0 7px; word-break: keep-all; overflow-wrap: anywhere; }
+#guest-public-note { margin: 10px 0 8px; word-break: keep-all; overflow-wrap: anywhere; }
 #guest-form-status:empty { display: none; }
 #guestbook-form .letter-submit {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
   width: 100%;
   min-height: 46px;
-  padding: 5px 2px;
-  border-bottom: 1px solid var(--accent);
-  gap: 10px;
-  color: var(--accent);
-  font: 500 15px/1.45 var(--font-title);
+  padding: 0 22px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  gap: 8px;
+  color: #fff;
+  font: 500 14px/1 var(--font);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 14%, transparent);
+  transition: background-color .18s, border-color .18s;
 }
-.letter-submit span:last-child { font-size: 19px; }
-.letter-submit:hover { color: var(--ink); }
+.letter-submit span:last-child { display: none; }
+.letter-submit:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
 #guestbook-composer.letter-inline {
-  --letter-rule: color-mix(in srgb, var(--accent) 20%, var(--paper));
-  padding: 14px clamp(14px, 5vw, 24px) 18px;
-  border-block: 1px solid var(--letter-rule);
-  background: var(--paper) url("../assets/texture/paper-grain.png") repeat;
-  background-size: 192px;
+  --letter-rule: var(--line);
+  padding: 22px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface, #fff);
+  box-shadow: 0 6px 20px rgba(24, 38, 52, .04);
   text-align: left;
 }
 .letter-inline #guestbook-form {
@@ -132,14 +136,14 @@
 .letter-inline #guestbook-form > * { grid-column: 1 / -1; min-width: 0; }
 .letter-inline #guestbook-form > label:not(.honeypot) {
   margin: 0;
-  font: 500 14px/1.6 var(--font-title);
+  font: 500 13.5px/1.6 var(--font-title);
   color: var(--ink);
 }
 .letter-inline #guestbook-form label[for=guest-name] {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 16px;
+  gap: 14px;
 }
 .letter-inline #guestbook-form :is(#guest-name,#guest-message) {
   display: block;
@@ -147,26 +151,32 @@
   scroll-margin-block: 70px;
   outline: none;
 }
-.letter-inline #guestbook-form #guest-name { height: 44px; }
+.letter-inline #guestbook-form #guest-name { height: 42px; }
 .letter-inline #guestbook-form #guest-message {
-  margin-top: 6px;
-  height: 120px;
-  padding: 0 2px;
-  line-height: 30px;
+  margin-top: 10px;
+  height: 104px;
+  padding: 12px 14px;
+  line-height: 1.7;
   resize: none;
-  background-image: repeating-linear-gradient(transparent 0 29px, var(--letter-rule) 29px 30px);
+  background: color-mix(in srgb, var(--soft) 65%, #fff);
+  border: 1px solid var(--line);
+  border-radius: 6px;
 }
-.letter-inline #guestbook-form :is(#guest-name,#guest-message):focus {
-  box-shadow: inset 0 -2px var(--accent);
+.letter-inline #guestbook-form #guest-name:focus {
+  box-shadow: inset 0 -1.5px var(--accent);
   border-color: transparent;
+}
+.letter-inline #guestbook-form #guest-message:focus {
+  border-color: var(--accent);
+  box-shadow: none;
 }
 @media (forced-colors: active) {
   .letter-inline #guestbook-form :is(#guest-name,#guest-message):focus { outline: 2px solid Highlight; }
 }
 .letter-inline #guestbook-form .letter-hint {
-  min-height: 26px;
+  min-height: 22px;
   padding: 4px 0 2px;
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.5;
   color: var(--accent);
   word-break: keep-all;
@@ -180,25 +190,34 @@
   font-variant-numeric: tabular-nums;
 }
 .letter-inline #guest-public-note, .letter-inline #guest-form-status {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   text-align: center;
 }
 .letter-inline #guestbook-form .letter-submit {
-  justify-self: center;
+  justify-self: stretch;
   justify-content: center;
-  width: auto;
-  gap: 9px;
-  margin: 6px 0 0;
-  padding: 0 5px;
-  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  width: 100%;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0 22px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 500;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.letter-inline #guestbook-form .letter-submit:hover {
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .letter-inline .letter-submit span:last-child { display: none; }
 .letter-inline .letter-submit::before {
   content: "";
-  width: 20px;
-  height: 18px;
+  width: 16px;
+  height: 14px;
   background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 20' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='black' stroke-width='1.35' stroke-linejoin='round'%3E%3Cpath d='M2 3.5h20v13H2zM2 4l10 7L22 4M2 16l7-7m6 0 7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg viewBox='0 0 24 20' xmlns='http://www.w3.org/2000/svg' fill='none' stroke='black' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M2 3.5h20v13H2zM2 4l10 7L22 4'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .letter-inline + #guestbook-list { margin-top: 24px; }
 #guestbook:has(.letter-inline) #demo-storage-note { display: none; }
