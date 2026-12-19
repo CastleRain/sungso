@@ -3,7 +3,9 @@
   "private": true,
   "scripts": {
     "build:studio-v3": "node scripts/run-studio-v3.mjs",
-    "dev:studio-v3": "node scripts/run-studio-v3.mjs --serve"
+    "dev:studio-v3": "node scripts/run-studio-v3.mjs --serve",
+    "build:studio-v4": "node scripts/run-studio-v4.mjs",
+    "dev:studio-v4": "node scripts/run-studio-v4.mjs --serve"
   },
   "devDependencies": {
     "es-module-lexer": "1.7.0",

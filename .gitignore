@@ -1,5 +1,6 @@
 node_modules/
 /.local/studio-v3-builds/
+/.local/studio-v4-builds/
 /.local/invitation-vercel-manifest.json
 functions/node_modules/
 .firebase/
