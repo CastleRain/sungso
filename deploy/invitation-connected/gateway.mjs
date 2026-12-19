@@ -22,11 +22,10 @@ export function publicationCover(html, release, builtInPhotos = [], preparedCove
     : /^\/(?:published|v6)\/assets\/photos\/[\w.-]+\.(?:webp|jpe?g|png)$/.test(photo.src);
   if (!allowed) return html;
   const original = uploaded ? new URL(photo.src, API).href : photo.src;
-  const hash = uploaded ? photo.src.slice('/api/invitation/studio/photo/'.length) : '';
-  const displayHref = uploaded ? `/api/studio/photo/${hash}?size=display` : photo.src;
+  const display = uploaded ? '/api/studio/photo/' + photo.src.split('/').at(-1) + '?size=display' : original;
   const prepared = uploaded && preparedCover.path === photo.src &&
     /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(preparedCover.image || '');
-  const src = prepared ? preparedCover.image : displayHref;
+  const src = prepared ? preparedCover.image : display;
   const source = uploaded ? ` data-published-src="${escapeHTML(original)}"` : '';
   const percent = value => Number.isFinite(value) && value >= 0 && value <= 100 ? value : 50;
   // Set the published image before HTML reaches the browser, so its preload scanner
@@ -55,8 +54,29 @@ export function publicationMetadata(html,release){
 export function createGateway({ directory = ROOT, fetcher = fetch, origin = ORIGIN, api = API } = {}) {
   const authenticated = new Map();
   let previewCache = null;
-  async function remote(suffix, options = {}) {
-    return fetcher(api + suffix, { ...options, redirect: 'error', signal: AbortSignal.timeout(55000) });
+  let lastPublication;
+  let backup;
+  async function remote(suffix, options = {}, timeout = 55000) {
+    return fetcher(api + suffix, { ...options, redirect: 'error', signal: AbortSignal.timeout(timeout) });
+  }
+  async function readBackup() {
+    backup ??= readFile(path.join(directory, 'public-release-backup.json'), 'utf8')
+      .then(JSON.parse, error => { if (error.code === 'ENOENT') return null; throw error; });
+    return backup;
+  }
+  async function readPublication(saved) {
+    try {
+      const response = await remote('/published', {}, saved ? 2500 : 55000);
+      if (!response.ok) throw Error('PUBLISH_UNAVAILABLE');
+      const data = await response.json();
+      if (data.ok !== true || !Object.hasOwn(data, 'release')) throw Error('INVALID_PUBLICATION');
+      lastPublication = data.release;
+      return { release: data.release, fallback: false };
+    } catch (error) {
+      if (lastPublication !== undefined) return { release: lastPublication, fallback: true };
+      if (saved) return { release: saved.release, fallback: true };
+      throw error;
+    }
   }
   async function remoteRetry(suffix, options = {}) {
     let last;
@@ -113,19 +133,23 @@ export function createGateway({ directory = ROOT, fetcher = fetch, origin = ORIG
       const photoMatch = /^\/api\/studio\/photo\/([a-f0-9]{64})$/.exec(pathname);
       if (photoMatch) {
         if (!['GET', 'HEAD'].includes(req.method)) return send(405, '{"ok":false}');
-        const sizeParam = url.searchParams.get('size');
-        const sizeQuery = sizeParam === 'display' || sizeParam === 'preview' ? `?size=${sizeParam}` : '';
-        const response = await remoteRetry(`/photo/${photoMatch[1]}${sizeQuery}`, { headers: { Origin: origin } });
+        const size = url.searchParams.get('size') === 'preview' ? 'preview' : 'display';
+        const response = await remoteRetry('/photo/' + photoMatch[1] + '?size=' + size, { headers: { Origin: origin } });
         if (!response.ok) return send(response.status, '{"ok":false}');
-        const contentType = response.headers.get('content-type') || 'image/webp';
-        if (!contentType.startsWith('image/')) return send(502, '{"ok":false}');
-        const data = Buffer.from(await response.arrayBuffer());
+        const type = response.headers.get('content-type');
+        if (!/^image\/(?:webp|png|jpeg)(?:;|$)/i.test(type || '')) return send(502, '{"ok":false}');
         res.setHeader('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable');
         res.removeHeader('Vary');
-        return send(200, data, contentType);
+        return send(200, Buffer.from(await response.arrayBuffer()), type);
       }
       if (pathname === '/api/studio/album-previews') {
         if (!['GET', 'HEAD'].includes(req.method)) return send(405, '{"ok":false}');
+        const saved = await readBackup();
+        if (saved && url.searchParams.get('release') === saved.release.id) {
+          res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=604800');
+          res.removeHeader('Vary');
+          return send(200, JSON.stringify(saved.album));
+        }
         if (previewCache && previewCache.expires > Date.now()) {
           const cached = await previewCache.pending;
           if (cached) {
@@ -169,22 +193,27 @@ export function createGateway({ directory = ROOT, fetcher = fetch, origin = ORIG
       }
       if (pathname === '/' || pathname === '/index.html') {
         if (!['GET','HEAD'].includes(req.method)) return send(405, '{"ok":false}');
-        const response = await remoteRetry('/published');
-        if (!response.ok) throw Error('PUBLISH_UNAVAILABLE');
-        const data = await response.json(); if (data.ok !== true) throw Error('INVALID_PUBLICATION');
-        let html = await readFile(path.join(directory, data.release ? 'published.html' : 'legacy.html'), 'utf8');
-        if (data.release) {
-          const content = data.release.snapshot?.content;
+        const saved = await readBackup();
+        const { release, fallback } = await readPublication(saved);
+        let html = await readFile(path.join(directory, release ? 'published.html' : 'legacy.html'), 'utf8');
+        if (release) {
+          const content = release.snapshot?.content;
           const coverId = content?.experience?.values?.coverPhoto;
           const builtIn = coverId && !content.photos?.some(photo => photo.id === coverId)
             ? JSON.parse(await readFile(path.join(directory, 'cover-photos.json'), 'utf8')) : [];
-          const preparedCover = coverId ? await readFile(path.join(directory, 'published-cover.json'), 'utf8')
-            .then(JSON.parse, error => { if (error.code === 'ENOENT') return {}; throw error; }) : {};
-          html = publicationCover(publicationMetadata(html, data.release), data.release, builtIn, preparedCover)
-            .replace('<!--PUBLICATION-->', `<script id="wedding-publication" type="application/json">${escapeJSON(data.release)}</script>`);
+          const preparedCover = saved && release.id === saved.release.id ? saved.cover
+            : coverId ? await readFile(path.join(directory, 'published-cover.json'), 'utf8')
+              .then(JSON.parse, error => { if (error.code === 'ENOENT') return {}; throw error; }) : {};
+          html = publicationCover(publicationMetadata(html, release), release, builtIn, preparedCover)
+            .replace('<!--PUBLICATION-->', `<script id="wedding-publication" type="application/json">${escapeJSON(release)}</script>`);
+          if (release.snapshot.composition.spacing === 'quiet') {
+            html = html.replace('<body ', '<body data-layout="quiet" ');
+          }
         }
-        // Public HTML only. Changes appear on the permanent address within 10 seconds.
-        res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=10, stale-while-revalidate=604800'); res.removeHeader('Vary');
+        // Keep the edge from serving older releases while fetching an update.
+        res.setHeader('Cache-Control', fallback ? 'no-store' : 'public, max-age=0, s-maxage=10, must-revalidate');
+        res.setHeader('X-Invitation-Source', fallback ? 'backup' : 'origin');
+        res.removeHeader('Vary');
         return send(200, html, MIME['.html']);
       }
       if (pathname === '/api/studio/accounts') {

@@ -73,7 +73,9 @@ async function fetchCachedUpstream(reqUrl, isPhoto) {
 async function loadLivePreviews(){
   if(previewBatchCache.expires>Date.now())return previewBatchCache.json;
   try{
-    const res=await fetch(liveOrigin+'/api/studio/album-previews',{signal:AbortSignal.timeout(4000)});
+    const url = new URL('/api/studio/album-previews', liveOrigin);
+    if (liveCache?.releaseId) url.searchParams.set('release', liveCache.releaseId);
+    const res=await fetch(url,{signal:AbortSignal.timeout(4000)});
     if(res.ok){
       const txt=await res.text();
       if(txt&&txt!=='{}'){previewBatchCache={json:txt,expires:Date.now()+600000};return txt;}
@@ -103,7 +105,7 @@ async function loadLivePublic(){
     }else{
       html=raw.replace('<head>','<head>'+proxyHook);
     }
-    liveCache={html,snapshot:pub?.snapshot||null};
+    liveCache={html,snapshot:pub?.snapshot||null,releaseId:pub?.id||null};
     return liveCache;
   }catch{return null;}
 }

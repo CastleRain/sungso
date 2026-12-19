@@ -51,13 +51,13 @@ export function createLiveAdapter() {
     async remove(id) { if (!proofs[id]) throw Error('이 기기에서 작성한 글만 삭제할 수 있어요.'); await request(BOOK + '/' + id, { method: 'DELETE', body: JSON.stringify({ deleteToken: proofs[id] }) }); delete proofs[id]; persist(); },
   };
 }
-export async function loadPublicPhotos(fallback, content) {
+export async function loadPublicPhotos(fallback, content, releaseId = '') {
   const images = content.photos || [];
   const order = content.albumOrder;
   const ordered = order ? new Set(order) : null;
   const hasPublishedUploads = images.some(photo => !ordered || ordered.has(photo.id));
   const previews = hasPublishedUploads
-    ? fetch('/api/studio/album-previews', { signal: AbortSignal.timeout(4000), priority: 'low' })
+    ? fetch('/api/studio/album-previews?release=' + encodeURIComponent(releaseId), { signal: AbortSignal.timeout(4500), priority: 'low' })
       .then(response => response.ok ? response.json() : {}).catch(() => ({}))
     : Promise.resolve({});
   const known = new Set(images.map(photo => photo.id));
@@ -74,12 +74,13 @@ export async function loadPublicPhotos(fallback, content) {
     const src = new URL(photo.src, API);
     const display = new URL(src);
     display.searchParams.set('size', 'display');
-    const hashMatch = /^\/api\/invitation\/studio\/photo\/([a-f0-9]{64})$/.exec(photo.src);
-    const edgeHref = hashMatch ? `/api/studio/photo/${hashMatch[1]}?size=display` : display.href;
+    const hash = /^\/api\/invitation\/studio\/photo\/([a-f0-9]{64})$/.exec(photo.src)?.[1];
+    const edgeHref = hash ? '/api/studio/photo/' + hash + '?size=display' : display.href;
     const preview = available?.[photo.src];
     const bundled = typeof preview === 'string' && /^data:image\/(?:webp|jpeg|png);base64,/.test(preview);
     all.set(photo.id, { ...photo, src: src.href, thumb: bundled ? preview : edgeHref,
-      display: bundled ? undefined : edgeHref, fullDisplay: edgeHref, fallbackDisplay: display.href, alt: '두 사람의 사진' });
+      display: bundled ? undefined : edgeHref, fullDisplay: bundled ? preview : edgeHref,
+      fallbackDisplay: bundled ? preview : display.href, alt: '두 사람의 사진' });
   }
   return (order || [...all.keys()]).map(id => all.get(id)).filter(Boolean).slice(0, 50);
 }

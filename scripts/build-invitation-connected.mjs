@@ -23,13 +23,14 @@ export function inlinePublishedGuestbook(html) {
       `<div id="guestbook-composer" class="letter-inline">${inline}</div><ul class="guestbook-list" id="guestbook-list" aria-label="등록된 축하 편지"></ul>`)
     .replace('id="guestbook-all-open" hidden>모든 축하 메시지 ↗', 'id="guestbook-all-open" type="button" aria-controls="guestbook-list" hidden>더 보기');
 }
-export async function buildConnectedInvitation({ output = path.join(ROOT, '.local/wedding-connected'), staging = path.join(ROOT, '.local/wedding-staging/dist') } = {}) {
+export async function buildConnectedInvitation({ output = path.join(ROOT, '.local/wedding-connected'), staging = path.join(ROOT, '.local/wedding-staging/dist'), publicBackup = process.env.STUDIO_PUBLIC_RELEASE_BACKUP } = {}) {
   // A fresh output is mandatory: never accidentally leave an older public editor alongside the gateway.
   try { await readFile(path.join(output, '.vercel/output/config.json')); throw Error('Use a fresh connected output directory.'); } catch (e) { if (e.code !== 'ENOENT') throw e; }
   await buildInvitation({ distDir: staging });
   await buildStudioV2({ outDir: path.join(staging, 'lab/studio-v2') });
   const base = path.join(output, '.vercel/output'), staticDir = path.join(base, 'static'), fn = path.join(base, 'functions/gateway.func');
   await mkdir(staticDir, { recursive: true }); await mkdir(fn, { recursive: true });
+  if (publicBackup) await cp(publicBackup, path.join(fn, 'public-release-backup.json'));
   const files = await listFiles(staging), privateFiles = [];
   for (const file of files) {
     if (file === 'vercel.json') continue;
@@ -42,6 +43,14 @@ export async function buildConnectedInvitation({ output = path.join(ROOT, '.loca
   await mkdir(path.join(staticDir, 'studio-login'), { recursive: true });
   await cp(path.join(SOURCE, 'session.mjs'), path.join(staticDir, 'studio-login/session.mjs'));
   await cp(path.join(SOURCE, 'login.html'), path.join(staticDir, 'studio-login/index.html'));
+  const sharedAuth = await readFile(path.join(ROOT, 'shared/firebase/site-auth.mjs'), 'utf8');
+  let studioAuth = sharedAuth.replaceAll("from './", "from '/shared/firebase/");
+  studioAuth = replaceOnce(studioAuth, 'GoogleAuthProvider, signInWithPopup,', 'GoogleAuthProvider, signInWithRedirect, getRedirectResult,');
+  studioAuth = replaceOnce(studioAuth, 'initializeApp(FIREBASE_CONFIG, name)',
+    "initializeApp({ ...FIREBASE_CONFIG, authDomain: 'sungso-wedding.vercel.app' }, name)");
+  studioAuth = replaceOnce(studioAuth, '  await signInWithPopup(auth, provider);', '  await signInWithRedirect(auth, provider);');
+  await writeFile(path.join(staticDir, 'studio-login/studio-auth.mjs'), studioAuth +
+    '\nexport const completeMemberRedirect = () => getRedirectResult(auth);\n');
   const studio = path.join(fn, 'private/lab/studio');
   for (const file of ['cloud-panel.mjs', 'cloud.css', 'replies-panel.mjs']) { await cp(path.join(SOURCE, file), path.join(studio, file)); privateFiles.push('/lab/studio/' + file); }
   let catalog = await readFile(path.join(studio, 'catalog.mjs'), 'utf8');
@@ -116,7 +125,7 @@ export async function buildConnectedInvitation({ output = path.join(ROOT, '.loca
   app = replaceOnce(app, 'const adapter = createDemoAdapter({ variant, photos: config.photos, storage: storageOrNull() });', 'const adapter = createLiveAdapter();');
   app = replaceOnce(app, 'if (comparison) contentPreview = mountContentPreview({doc:document,win:window,gallery,config,onLayout:()=>themeController?.refresh()});', `contentPreview = mountContentPreview({doc:document,win:window,config,onLayout:()=>themeController?.refresh()});
   contentPreview.setDraft({...config.publication.snapshot.content,photos:[],albumOrder:null,...(config.publication.snapshot.content.experience?{experience:{...config.publication.snapshot.content.experience,media:[]}}:{})});
-  void loadPublicPhotos(config.photos,config.publication.snapshot.content).then(photos=>{gallery.render(photos);expanded.render(contentPreview.getDraft());themeController?.refresh();});`);
+  void loadPublicPhotos(config.photos,config.publication.snapshot.content,config.publication.id).then(photos=>{gallery.render(photos);expanded.render(contentPreview.getDraft());themeController?.refresh();});`);
   app = app.replaceAll('이 시안의 주소', '청첩장 주소').replaceAll('공유할 시안 주소', '청첩장 주소').replaceAll(' · 비교 시안', '').replaceAll('일부 체험 기능', '일부 기능');
   await writeFile(path.join(published, 'js/app.mjs'), app);
   let boot = await readFile(path.join(published, 'js/intro-boot.js'), 'utf8');
@@ -144,6 +153,8 @@ export async function buildConnectedInvitation({ output = path.join(ROOT, '.loca
   await writeFile(path.join(fn, 'published.html'), inlinePublishedGuestbook(html));
   await writeFile(path.join(fn, '.vc-config.json'), JSON.stringify({ runtime: 'nodejs22.x', handler: 'gateway.mjs', launcherType: 'Nodejs', maxDuration: 60, regions: ['sin1'] }));
   await writeFile(path.join(base, 'config.json'), JSON.stringify({ version: 3, routes: [
+    { src: '/__/auth/(handler|iframe|handler\\.js|iframe\\.js|experiments\\.js)', methods: ['GET','POST','HEAD'], dest: 'https://sungso-358cb.firebaseapp.com/__/auth/$1' },
+    { src: '/__/firebase/init\\.json', methods: ['GET','HEAD'], dest: 'https://sungso-358cb.firebaseapp.com/__/firebase/init.json' },
     { src: '/calendar/?', methods: ['GET','HEAD'], status: 302, headers: { Location: 'https://calendar.kakao.com/schedule', 'Cache-Control': 'no-store' } },
     { src: '/venue-map/?', methods: ['GET','HEAD'], status: 302, headers: { Location: 'https://map.naver.com/p/entry/place/34177589', 'Cache-Control': 'no-store' } },
     { src: '/(?:index\\.html)?', dest: '/gateway' },
