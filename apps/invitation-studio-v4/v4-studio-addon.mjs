@@ -965,8 +965,142 @@ function renderHubState() {
   `;
 }
 
+const GUESTBOOK_STORAGE_RE = /^sungso_invitation_studio_6_1_.*_guestbook$/;
+
+function readLocalGuestbookEntries() {
+  const entries = [];
+  try {
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const storageKey = localStorage.key(i);
+      if (!storageKey || !GUESTBOOK_STORAGE_RE.test(storageKey)) continue;
+      const raw = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      if (!Array.isArray(raw)) continue;
+      for (const item of raw) {
+        if (!item || !item.id) continue;
+        entries.push({ ...item, _storageKey: storageKey });
+      }
+    }
+  } catch {
+    // Ignore storage read errors.
+  }
+  entries.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  return entries;
+}
+
+function refreshPreviewGuestbook() {
+  const iframe = document.querySelector('#preview-frame, iframe.preview-frame, iframe');
+  try {
+    const doc = iframe?.contentDocument;
+    if (!doc) return;
+    const refreshBtn = doc.querySelector('#guestbook-refresh');
+    if (refreshBtn) {
+      refreshBtn.click();
+    } else {
+      iframe.contentWindow?.location.reload();
+    }
+  } catch {
+    // Ignore cross-origin or detached iframe errors.
+  }
+}
+
+function deleteLocalGuestbookEntry(storageKey, id) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    if (!Array.isArray(raw)) return false;
+    const next = raw.filter((item) => item && item.id !== id);
+    localStorage.setItem(storageKey, JSON.stringify(next));
+    refreshPreviewGuestbook();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function clearAllLocalGuestbookEntries() {
+  let removed = 0;
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const k = localStorage.key(i);
+      if (k && GUESTBOOK_STORAGE_RE.test(k)) keys.push(k);
+    }
+    for (const k of keys) {
+      const raw = JSON.parse(localStorage.getItem(k) || '[]');
+      if (Array.isArray(raw)) removed += raw.length;
+      localStorage.setItem(k, '[]');
+    }
+    refreshPreviewGuestbook();
+  } catch {
+    // Ignore storage errors.
+  }
+  return removed;
+}
+
+function formatGuestbookDate(iso) {
+  if (!iso) return '';
+  try {
+    return new Intl.DateTimeFormat('ko-KR', {
+      timeZone: 'Asia/Seoul',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date(iso));
+  } catch {
+    return '';
+  }
+}
+
+function renderGuestbookAdminCard() {
+  const entries = readLocalGuestbookEntries();
+  return `
+    <div class="v4-gb-admin">
+      <div class="v4-gb-admin-head">
+        <div>
+          <strong>📋 방명록 관리 (관리자)</strong>
+          <small>이 기기 미리보기에 저장된 방명록 ${entries.length}개 · 개별 또는 전체 삭제할 수 있어요</small>
+        </div>
+        <div class="v4-gb-admin-actions">
+          <button type="button" class="v4-mini-pill" data-v4-gb-refresh="1">새로고침</button>
+          ${
+            entries.length > 0
+              ? `<button type="button" class="v4-mini-pill v4-mini-pill--danger" data-v4-gb-clear-all="1">전체 삭제</button>`
+              : ''
+          }
+        </div>
+      </div>
+      ${
+        entries.length === 0
+          ? `<p class="v4-gb-admin-empty">저장된 방명록 메시지가 없어요. 미리보기에서 메시지를 남기면 이곳에서 관리할 수 있습니다.</p>`
+          : `<ul class="v4-gb-admin-list">
+              ${entries
+                .map(
+                  (entry) => `
+                <li class="v4-gb-admin-item">
+                  <div class="v4-gb-admin-meta">
+                    <strong>${escapeHtml(entry.name || '익명')}</strong>
+                    <span>${escapeHtml(formatGuestbookDate(entry.createdAt))}</span>
+                  </div>
+                  <p class="v4-gb-admin-msg">${escapeHtml(entry.message || '')}</p>
+                  <button
+                    type="button"
+                    class="v4-gb-admin-del"
+                    data-v4-gb-delete-key="${escapeHtml(entry._storageKey)}"
+                    data-v4-gb-delete-id="${escapeHtml(entry.id)}"
+                  >삭제</button>
+                </li>`,
+                )
+                .join('')}
+            </ul>`
+      }
+    </div>
+  `;
+}
+
 function renderSceneSubOptions(selectedKey) {
   const parts = [];
+  if (selectedKey === 'wishes') {
+    parts.push(renderGuestbookAdminCard());
+  }
   if (selectedKey === 'album' && features.galleryFold) {
     parts.push(`
       <div class="v4-inline-subrow">
@@ -1031,7 +1165,8 @@ function renderInlineSceneBox(selectedKey = currentSelectedKey) {
     : null;
 
   const showCompanionInput = Boolean(companionScene && features.companionMode !== 'none');
-  if (!sceneFeatures.length && !showCompanionInput) {
+  const hasSubOptions = selectedKey === 'wishes';
+  if (!sceneFeatures.length && !showCompanionInput && !hasSubOptions) {
     host.innerHTML = '';
     return;
   }
@@ -1148,6 +1283,34 @@ function handleFocusPaneClick(event) {
 }
 
 function handleV4Click(event) {
+  const gbRefreshBtn = event.target.closest('[data-v4-gb-refresh]');
+  if (gbRefreshBtn) {
+    renderInlineSceneBox(currentSelectedKey);
+    showStudioNotice('방명록 목록을 새로고침했어요.');
+    return;
+  }
+
+  const gbDeleteBtn = event.target.closest('[data-v4-gb-delete-id]');
+  if (gbDeleteBtn) {
+    const storageKey = gbDeleteBtn.dataset.v4GbDeleteKey;
+    const id = gbDeleteBtn.dataset.v4GbDeleteId;
+    if (storageKey && id && deleteLocalGuestbookEntry(storageKey, id)) {
+      renderInlineSceneBox(currentSelectedKey);
+      showStudioNotice('선택한 방명록 메시지를 삭제했어요.');
+    }
+    return;
+  }
+
+  const gbClearBtn = event.target.closest('[data-v4-gb-clear-all]');
+  if (gbClearBtn) {
+    if (window.confirm('저장된 방명록 메시지를 모두 삭제할까요?')) {
+      const removed = clearAllLocalGuestbookEntries();
+      renderInlineSceneBox(currentSelectedKey);
+      showStudioNotice(`방명록 메시지 ${removed}개를 모두 삭제했어요.`);
+    }
+    return;
+  }
+
   const presetBtn = event.target.closest('[data-v4-preset]');
   if (presetBtn) {
     const id = presetBtn.dataset.v4Preset;
