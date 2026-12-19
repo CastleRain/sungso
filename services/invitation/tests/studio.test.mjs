@@ -195,3 +195,33 @@ test('V4 settings and original photos survive private current / active publicati
     assert.equal((await (await fetch(url,{headers:{Authorization:'Bearer approved'}})).json()).id,operationId);
   }finally{await new Promise(r=>server.close(r));}
 });
+
+test('V4 music saves only for approved accounts and supports public byte ranges', async () => {
+  const f=fixture();
+  const data=Buffer.alloc(385000);
+  data.set([0xff,0xfb,0x92,0]);
+  const authenticate=async req=>{
+    if(req.headers.authorization==='Bearer member')return f.member;
+    throw Object.assign(Error('로그인 필요'),{code:'AUTH_REQUIRED',status:401});
+  };
+  const server=createRenderServer({api:(_q,r)=>r.status(404).json({ok:false}),studio:createStudioApi({store:f.store,authenticate})});
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));
+  const music='http://127.0.0.1:'+server.address().port+STUDIO_PATH+'/music';
+  const origin='https://sungso-wedding.vercel.app';
+  const options={method:'POST',body:data,headers:{Origin:origin,'Content-Type':'audio/mpeg',Authorization:'Bearer member'}};
+  try {
+    assert.deepEqual((await (await fetch(music)).json()).tracks,[]);
+    assert.equal((await fetch(music+'/manage?title=Song',{...options,headers:{Origin:origin,'Content-Type':'audio/mpeg'}})).status,401);
+    assert.equal((await fetch(music+'/manage?title=Song',{...options,body:Buffer.alloc(128)})).status,415);
+    const payload=await (await fetch(music+'/manage?title=Song',options)).json();
+    assert.equal(payload.tracks.length,1);
+    assert.equal((await (await fetch(music+'/manage?title=Song',options)).json()).tracks.length,1);
+    const path=music+'/'+payload.tracks[0].id;
+    const range=await fetch(path,{headers:{Range:'bytes=379995-380010'}});
+    assert.equal(range.status,206);
+    assert.equal((await range.arrayBuffer()).byteLength,16);
+    assert.equal(range.headers.get('Content-Type'),'audio/mpeg');
+    assert.equal((await fetch(path,{method:'HEAD'})).headers.get('Content-Length'),String(data.length));
+    assert.equal((await fetch(music+'/'+'a'.repeat(64))).status,404);
+  } finally { await new Promise(r=>server.close(r)); }
+});

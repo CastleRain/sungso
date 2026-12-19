@@ -1,3 +1,4 @@
+import { createStudioMusic } from './studio-music.mjs';
 import { normalizeV4Features } from '../../../shared/invitation/studio/v4-features.mjs';
 import { createEngagementStore, EngagementError } from './engagement.mjs';
 import { createHash } from 'node:crypto';
@@ -8,7 +9,7 @@ export const STUDIO_PATH = '/api/invitation/studio';
 export const STUDIO_BODY_LIMIT = 4 * 1024 * 1024;
 const ROOT = 'wedding_studio/sungso_20270306';
 const ID = /^[a-f0-9-]{36}$/i, HASH = /^[a-f0-9]{64}$/;
-export const isStudioRoute = path => new RegExp(`^${STUDIO_PATH}/(?:session|manage|current|published|album-previews|draft/[a-f0-9-]{36}|photo/[a-f0-9]{64}|media/[a-f0-9]{64}|engagement|reply|replies)$`, 'i').test(path);
+export const isStudioRoute = path => new RegExp(`^${STUDIO_PATH}/(?:session|manage|current|published|album-previews|draft/[a-f0-9-]{36}|photo/[a-f0-9]{64}|media/[a-f0-9]{64}|engagement|reply|replies|music(?:/manage|/[a-f0-9]{64})?)$`, 'i').test(path);
 const photoPath = new RegExp(`^${STUDIO_PATH}/photo/([a-f0-9]{64})$`);
 export class StudioError extends Error {
   constructor(message, code = 'INVALID_STUDIO', status = 400) { super(message); this.code = code; this.status = status; }
@@ -57,6 +58,7 @@ export function createStudioStore({ db, now = Date.now }) {
   }
   return {
     engagement,
+    music: createStudioMusic({ db, ErrorType: StudioError }),
     async read() { return view(await getState()); },
     async draft(id) {
       if (!ID.test(id)) fail('초안 주소를 확인해 주세요.');
@@ -224,6 +226,16 @@ export function createStudioApi({ store, authenticate, resizePhoto }) {
     if (!isStudioRoute(path)) return res.status(404).json({ ok: false });
     if (req.method === 'OPTIONS') return res.status(204).end();
     try {
+      if (path === STUDIO_PATH + '/music' && req.method === 'GET') return res.status(200).json({ok:true,tracks:await store.music.list()});
+      if (path.startsWith(STUDIO_PATH + '/music/') && path !== STUDIO_PATH + '/music/manage' && ['GET','HEAD'].includes(req.method)) {
+        return await store.music.audio(path.split('/').pop(), req, res);
+      }
+      if (path === STUDIO_PATH + '/music/manage' && req.method === 'POST') {
+        await authenticate(req);
+        if (req.headers.origin !== 'https://sungso-wedding.vercel.app') throw new StudioError('운영 청첩장 주소를 확인해 주세요.', 'ORIGIN_DENIED', 403);
+        if (req.headers['content-type'] !== 'audio/mpeg') throw new StudioError('MP3 파일만 추가할 수 있어요.', 'MUSIC_TYPE', 415);
+        return res.status(200).json({ok:true,tracks:await store.music.add(req.rawBody, searchParams.get('title'))});
+      }
       if (path === STUDIO_PATH + '/published' && req.method === 'GET') return res.status(200).json({ ok: true, ...await store.published() });
       if (path === STUDIO_PATH + '/album-previews' && req.method === 'GET') {
         const hashes = (searchParams.get('exclude') || '').split(',').slice(0, CONTENT_MAX_PHOTOS).filter(id => HASH.test(id));
