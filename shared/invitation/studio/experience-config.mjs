@@ -7,6 +7,7 @@ export const MEDIA_TOTAL = 2400000;
 const field=(id,label,group,type='text',extra={})=>({id,label,group,type,...extra});
 export const EXPERIENCE_FIELDS = [
   field('hiddenScenes','숨긴 장면','internal'),
+  field('backgroundMusic','하객용 첫 곡','internal'),
   field('petals','표지에 떨어지는 꽃잎','top','select',{options:['none','rose','ivory'],labels:['꽃잎 없음','로즈 꽃잎','아이보리 꽃잎']}),
   field('coverMedia','표지 사진·영상','top','select',{options:['photo','loop','hold'],labels:['정지 사진','무음 영상 반복','길게 눌러 라이브 포토']}),
   field('coverVideo','표지 영상','top','media',{accept:'video'}),
@@ -66,6 +67,7 @@ function normalizeField(value,f) {
   if(text.length>(f.type==='textarea'?1500:1500)||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(text))throw Error(f.label+' 내용을 줄여 주세요.');
   if(!text)return '';
   if(f.id==='hiddenScenes')return [...new Set(text.split(','))].filter(id=>ORDER_SECTIONS.some(s=>s.id===id)).join(',');
+  if(f.id==='backgroundMusic'&&!/^(?:base:(?:0|[1-9]\d{0,3})|[a-f0-9]{64})$/.test(text))throw Error('하객용 첫 곡을 다시 선택해 주세요.');
   if(f.type==='url')return safeExperienceURL(text,f.kind);
   if(f.type==='key'&&!/^[a-f0-9]{32}$/i.test(text))throw Error('카카오 JavaScript 키를 확인해 주세요.');
   if(['photo','media'].includes(f.type)&&!safeId(text))throw Error('등록한 자료를 선택해 주세요.');
