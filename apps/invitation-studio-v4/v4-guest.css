@@ -521,30 +521,29 @@ main.paper {
 .v4-scroll-ribbon {
   position: fixed;
   top: 0;
-  right: 5px;
-  width: 14px;
-  height: 100vh;
-  z-index: 880;
+  left: 0;
+  width: 100%;
+  height: 2.5px;
+  z-index: 120020;
   pointer-events: none;
-  opacity: 0.78;
+  opacity: 0.9;
 }
 :is(html, body).motion-off .v4-scroll-ribbon {
   display: none !important;
 }
 .v4-scroll-ribbon-track {
-  stroke: rgba(67, 108, 146, 0.16);
-  stroke-width: 1.5;
+  stroke: color-mix(in srgb, var(--accent, #4e667a) 15%, transparent);
+  stroke-width: 4;
   fill: none;
 }
 .v4-scroll-ribbon-progress {
-  stroke: var(--accent, #436c92);
-  stroke-width: 2;
+  stroke: var(--accent, #4e667a);
+  stroke-width: 4;
   stroke-linecap: round;
   fill: none;
 }
 .v4-scroll-ribbon-nib {
-  fill: var(--accent, #436c92);
-  transition: transform 90ms linear;
+  fill: var(--accent, #4e667a);
 }
 
 .v4-burst-layer {
@@ -1867,3 +1866,270 @@ body[data-v4-guest="ready"] dialog#calendar-dialog .v4-cal-arrow {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   8. Senior Editorial Polish
+      (Warm Ivory/Linen Harmony · Section Rhythm · Typography · Filmstrip · Closing)
+   ========================================================================== */
+
+/* 8a. Warm Ivory & Linen Harmony for default (`mist`) palette — user-selected palettes stay intact */
+body[data-v4-guest="ready"]:not([data-palette]),
+body[data-v4-guest="ready"][data-palette="mist"] {
+  --paper: #fdfbf8 !important;
+  --surface: #ffffff !important;
+  --soft: #f5efe6 !important;
+  --line: #e7dfd4 !important;
+  --ink: #2a2e35 !important;
+  --muted: #766e66 !important;
+  --accent: #4e667a !important;
+  --outer: #efeae2 !important;
+  --tint: #f6f0e8 !important;
+  --wash-date: #f7f3ec !important;
+  --rule-date: #e5ddd2 !important;
+  background: #efeae2 !important;
+}
+body[data-v4-guest="ready"]:not([data-palette]) main.paper,
+body[data-v4-guest="ready"][data-palette="mist"] main.paper {
+  background: var(--paper);
+  box-shadow: 0 24px 64px rgba(54, 42, 30, 0.11);
+}
+body[data-v4-guest="ready"]:not([data-palette]) .sound-toggle,
+body[data-v4-guest="ready"][data-palette="mist"] .sound-toggle {
+  border-color: color-mix(in srgb, var(--line) 86%, transparent);
+  background: rgba(253, 251, 248, 0.88);
+  backdrop-filter: blur(10px);
+}
+body[data-v4-guest="ready"]:not([data-palette]) .wedding-section,
+body[data-v4-guest="ready"][data-palette="mist"] .wedding-section {
+  background: linear-gradient(180deg, var(--paper) 0%, #f6f0e8 58%, var(--paper) 100%);
+}
+body[data-v4-guest="ready"]:not([data-palette]) .date-ticket,
+body[data-v4-guest="ready"][data-palette="mist"] .date-ticket {
+  border-color: var(--line);
+  box-shadow: 0 18px 44px rgba(68, 52, 36, 0.06);
+}
+body[data-v4-guest="ready"]:not([data-palette]) .date-ticket::before,
+body[data-v4-guest="ready"][data-palette="mist"] .date-ticket::before,
+body[data-v4-guest="ready"]:not([data-palette]) .date-ticket::after,
+body[data-v4-guest="ready"][data-palette="mist"] .date-ticket::after {
+  background: #f9f5ef;
+  border-color: var(--line);
+}
+body[data-v4-guest="ready"]:not([data-palette]) .countdown-band,
+body[data-v4-guest="ready"][data-palette="mist"] .countdown-band {
+  border-top: 1px dashed var(--line);
+  background: #faf6f0;
+}
+body[data-v4-guest="ready"]:not([data-palette]) .gallery-section,
+body[data-v4-guest="ready"][data-palette="mist"] .gallery-section {
+  background: linear-gradient(180deg, var(--paper) 0%, #f6f1ea 100%);
+}
+body[data-v4-guest="ready"]:not([data-palette]) .accounts-section,
+body[data-v4-guest="ready"][data-palette="mist"] .accounts-section {
+  background: linear-gradient(180deg, #f6f1ea 0%, var(--paper) 100%);
+}
+body[data-v4-guest="ready"]:not([data-palette]) .arrival-card,
+body[data-v4-guest="ready"][data-palette="mist"] .arrival-card {
+  border-color: var(--line);
+  box-shadow: 0 12px 30px rgba(68, 52, 36, 0.05);
+}
+body[data-v4-guest="ready"]:not([data-palette]) .album-feature::after,
+body[data-v4-guest="ready"][data-palette="mist"] .album-feature::after {
+  background: linear-gradient(transparent, rgba(38, 30, 22, 0.24));
+}
+
+/* 8b. Soften Section Dividers into Delicate Hairlines & Subtle Surface Rhythm */
+body[data-v4-guest="ready"][data-divider="line"] main > section + section::before {
+  opacity: 0.45;
+  max-width: 72px;
+  margin-inline: auto;
+}
+body[data-v4-guest="ready"] main > section {
+  border-top-color: color-mix(in srgb, var(--line, #e7dfd4) 55%, transparent);
+}
+
+/* 8c. `#invitation`: Prevent Orphan Words & Align Groom/Bride Baselines Symmetrically */
+body[data-v4-guest="ready"] #invitation .invitation-copy {
+  font-size: calc(clamp(14px, 4.1vw, 16.8px) * var(--studio-text-scale, 1));
+  line-height: 2.1;
+  letter-spacing: -0.015em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  max-width: 25em;
+  margin-inline: auto;
+}
+body[data-v4-guest="ready"]:not([data-layout="quiet"]) #invitation .family-lines {
+  align-items: stretch;
+}
+body[data-v4-guest="ready"]:not([data-layout="quiet"]) #invitation .family-person {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  min-width: 0;
+}
+body[data-v4-guest="ready"]:not([data-layout="quiet"]) #invitation .family-person > p:first-child {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  align-content: flex-end;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+body[data-v4-guest="ready"]:not([data-layout="quiet"]) #invitation .family-person > p:last-child,
+body[data-v4-guest="ready"]:not([data-layout="quiet"]) #invitation .family-person > strong {
+  flex: none;
+  white-space: nowrap;
+}
+/* Keep single-column horizontal row style intact for stationery+aperture+letter */
+body[data-v4-guest="ready"][data-spacing="stationery"][data-cover="aperture"][data-intro="letter"] #invitation .family-person {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: baseline;
+}
+body[data-v4-guest="ready"][data-spacing="stationery"][data-cover="aperture"][data-intro="letter"] #invitation .family-person > p:first-child {
+  flex: 0 1 auto;
+  display: inline;
+}
+
+/* 8d. `#wedding-day`: Crisp 2-Line Date/Time (no mid-time wrap) & Unified D-Day Pill */
+body[data-v4-guest="ready"] #wedding-day .date-copy,
+body[data-v4-guest="ready"] #wedding-day .edition-date {
+  white-space: normal !important;
+  word-break: keep-all;
+  line-height: 1.75;
+}
+body[data-v4-guest="ready"] #wedding-day .date-copy .v4-date-main {
+  display: block;
+}
+body[data-v4-guest="ready"] #wedding-day .date-copy strong,
+body[data-v4-guest="ready"] #wedding-day .edition-date > span {
+  display: block !important;
+  margin: 4px 0 0 !important;
+  white-space: nowrap !important;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+body[data-v4-guest="ready"][data-v4-dday-synced="true"] #wedding-day #dday-text {
+  display: none !important;
+}
+body[data-v4-guest="ready"] #wedding-day .v4-dday-display {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 14px auto 0;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent, #4e667a) 18%, var(--line, #e7dfd4));
+  background: var(--surface, #ffffff);
+  font-family: "V4SUIT", "SUIT", var(--font-body, sans-serif);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--muted, #766e66);
+  white-space: nowrap;
+}
+body[data-v4-guest="ready"] #wedding-day .v4-dday-display .v4-dday-num {
+  font-weight: 700;
+  color: var(--accent, #4e667a);
+  letter-spacing: 0.02em;
+}
+
+/* 8e. `#gallery`: Hide Native Horizontal Scrollbar on `.album-filmstrip` + Edge Fade */
+body[data-v4-guest="ready"] #gallery .album-filmstrip {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none;
+  padding-inline: 10px;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 16px,
+    #000 calc(100% - 16px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 16px,
+    #000 calc(100% - 16px),
+    transparent 100%
+  );
+}
+body[data-v4-guest="ready"] #gallery .album-filmstrip::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+body[data-v4-guest="ready"] #gallery .album-thumbnail {
+  border-radius: 6px;
+  overflow: hidden;
+}
+body[data-v4-guest="ready"] #gallery .album-thumbnail img {
+  border-radius: 6px;
+}
+
+/* 8f. `.closing-section`: Airy Editorial Share CTAs (No Heavy Black Blocks) */
+body[data-v4-guest="ready"] .closing-section {
+  border-top: 1px solid color-mix(in srgb, var(--line, #e7dfd4) 65%, transparent);
+  background: linear-gradient(
+    180deg,
+    var(--paper, #fdfbf8) 0%,
+    color-mix(in srgb, var(--soft, #f5efe6) 62%, var(--paper, #fdfbf8)) 100%
+  );
+}
+body[data-v4-guest="ready"] .closing-section .closing-actions {
+  gap: 9px;
+}
+body[data-v4-guest="ready"] .closing-section .closing-actions > :is(button, a) {
+  min-height: 43px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-family: "V4SUIT", "SUIT", var(--font-body, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: transform 0.16s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+body[data-v4-guest="ready"] .closing-section .closing-actions > #share-invitation {
+  background: var(--accent, #4e667a) !important;
+  border: 1px solid var(--accent, #4e667a) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent, #4e667a) 20%, transparent);
+}
+body[data-v4-guest="ready"] .closing-section .closing-actions:has(> #kakao-share:not([hidden])) > #share-invitation {
+  background: var(--surface, #ffffff) !important;
+  border: 1px solid var(--line, #e7dfd4) !important;
+  color: var(--ink, #2a2e35) !important;
+  box-shadow: 0 2px 8px rgba(42, 36, 30, 0.04) !important;
+}
+body[data-v4-guest="ready"] .closing-section .closing-actions > #share-invitation:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent, #4e667a) !important;
+}
+body[data-v4-guest="ready"] .closing-section .closing-actions > #copy-link {
+  background: var(--surface, #ffffff) !important;
+  border: 1px solid var(--line, #e7dfd4) !important;
+  color: var(--ink, #2a2e35) !important;
+  box-shadow: 0 2px 8px rgba(42, 36, 30, 0.04);
+}
+body[data-v4-guest="ready"] .closing-section .closing-actions > #copy-link:hover {
+  border-color: color-mix(in srgb, var(--accent, #4e667a) 45%, var(--line, #e7dfd4)) !important;
+  color: var(--accent, #4e667a) !important;
+}
+body[data-v4-guest="ready"] .closing-section .closing-actions > #kakao-share:not([hidden]) {
+  background: color-mix(in srgb, var(--accent, #4e667a) 90%, #ffffff) !important;
+  border: 1px solid color-mix(in srgb, var(--accent, #4e667a) 88%, transparent) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent, #4e667a) 18%, transparent) !important;
+}
+body[data-v4-guest="ready"] .closing-section .closing-actions > #kakao-share:not([hidden]):hover {
+  transform: translateY(-1px);
+  background: var(--accent, #4e667a) !important;
+}
+

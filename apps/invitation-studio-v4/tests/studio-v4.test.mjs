@@ -267,8 +267,25 @@ test('mountV4Guest applies recommended preset without async MutationObserver mic
       this._innerHTML = String(val);
     }
     setAttribute(k, v) {
+      this._attrs = this._attrs || {};
+      this._attrs[k] = String(v);
       if (k === 'class') this.className = String(v);
       if (k === 'id') this.id = String(v);
+    }
+    getAttribute(k) {
+      return this._attrs?.[k] ?? null;
+    }
+    replaceChildren(...nodes) {
+      const removed = this.children.splice(0);
+      removed.forEach(n => {
+        n.parentNode = null;
+      });
+      nodes.forEach(n => {
+        n.remove();
+        n.parentNode = this;
+        this.children.push(n);
+      });
+      notifyMutation(this, nodes, removed);
     }
     appendChild(child) {
       child.remove();
@@ -411,6 +428,17 @@ test('mountV4Guest applies recommended preset without async MutationObserver mic
   disclosures.append(row);
   accounts.append(disclosures);
 
+  const weddingDay = new FakeNode('section');
+  weddingDay.id = 'wedding-day';
+  const dateCopy = new FakeNode('p');
+  dateCopy.className = 'date-copy';
+  dateCopy.textContent = '2027년 3월 6일 토요일\n오후 3시 30분';
+  const ddayText = new FakeNode('p');
+  ddayText.id = 'dday-text';
+  ddayText.className = 'dday';
+  ddayText.textContent = '저희의 결혼식이 77일 남았습니다.';
+  weddingDay.append(dateCopy, ddayText);
+
   const gallery = new FakeNode('section');
   gallery.id = 'gallery';
   const galleryGrid = new FakeNode('div');
@@ -421,7 +449,7 @@ test('mountV4Guest applies recommended preset without async MutationObserver mic
     galleryGrid.append(photo);
   }
   gallery.append(galleryGrid);
-  main.append(gallery, accounts);
+  main.append(weddingDay, gallery, accounts);
   body.append(main);
 
   const doc = {
@@ -458,6 +486,19 @@ test('mountV4Guest applies recommended preset without async MutationObserver mic
   }
 
   assert.equal(observerFireCount, 0);
+  // Senior editorial polish checks
+  const ribbon = body.querySelector('.v4-scroll-ribbon');
+  assert.ok(ribbon, 'scroll ribbon mounted');
+  assert.equal(ribbon.getAttribute('viewBox'), '0 0 400 4');
+
+  const dateTimeStrong = dateCopy.querySelector('strong');
+  assert.ok(dateTimeStrong, 'date-copy time split into <strong>');
+  assert.equal(dateTimeStrong.textContent, '오후 3시 30분');
+
+  assert.equal(body.dataset.v4DdaySynced, 'true');
+  const ddayDisplay = weddingDay.querySelector('.v4-dday-display');
+  assert.ok(ddayDisplay, 'unified D-day display sibling created');
+  assert.match(ddayDisplay.innerHTML, /D-77/);
   assert.equal(accounts.querySelectorAll('.v4-kakaopay-pill').length, 1);
   assert.equal(doc.body.dataset.v4CleanPaper, 'true');
 

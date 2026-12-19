@@ -596,12 +596,12 @@ export function mountV4Guest({ doc = globalThis.document, win = globalThis.windo
     }
     if (!ribbonSvg) {
       ribbonSvg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      ribbonSvg.setAttribute('viewBox', '0 0 14 400');
+      ribbonSvg.setAttribute('viewBox', '0 0 400 4');
       ribbonSvg.setAttribute('preserveAspectRatio', 'none');
       ribbonSvg.setAttribute('class', 'v4-scroll-ribbon');
       ribbonSvg.setAttribute('aria-hidden', 'true');
 
-      const d = 'M7 8 Q12 75 7 140 T7 270 T7 392';
+      const d = 'M0 2 L400 2';
       const track = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
       track.setAttribute('d', d);
       track.setAttribute('class', 'v4-scroll-ribbon-track');
@@ -614,9 +614,9 @@ export function mountV4Guest({ doc = globalThis.document, win = globalThis.windo
       ribbonProgress.style.strokeDashoffset = '1';
 
       ribbonNib = doc.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      ribbonNib.setAttribute('cx', '7');
-      ribbonNib.setAttribute('cy', '8');
-      ribbonNib.setAttribute('r', '3.2');
+      ribbonNib.setAttribute('cx', '0');
+      ribbonNib.setAttribute('cy', '2');
+      ribbonNib.setAttribute('r', '2');
       ribbonNib.setAttribute('class', 'v4-scroll-ribbon-nib');
 
       ribbonSvg.append(track, ribbonProgress, ribbonNib);
@@ -632,8 +632,8 @@ export function mountV4Guest({ doc = globalThis.document, win = globalThis.windo
 
     if (features.scrollRibbon && ribbonProgress && ribbonNib) {
       ribbonProgress.style.strokeDashoffset = String((1 - progress).toFixed(4));
-      const y = 8 + progress * 384;
-      ribbonNib.setAttribute('cy', y.toFixed(1));
+      const x = progress * 400;
+      ribbonNib.setAttribute('cx', x.toFixed(1));
     }
 
     const heroImg = doc.querySelector('.hero-photo img');
@@ -1434,6 +1434,83 @@ export function mountV4Guest({ doc = globalThis.document, win = globalThis.windo
     });
   }
 
+  // 11e. Senior Editorial Polish: Unified D-Day Display & Clean 2-Line Wedding Date/Time
+  let ddayDisplayNode = null;
+  let ddayObserver = null;
+  let lastDdayRaw = '';
+
+  function renderDdayDisplay() {
+    const source = doc.getElementById('dday-text');
+    if (!source) return;
+    const raw = String(source.textContent || '').trim();
+    if (!ddayDisplayNode || !source.parentNode?.contains(ddayDisplayNode)) {
+      ddayDisplayNode = doc.createElement('p');
+      ddayDisplayNode.className = 'dday v4-dday-display';
+      ddayDisplayNode.setAttribute('aria-hidden', 'true');
+      source.insertAdjacentElement?.('afterend', ddayDisplayNode);
+      if (!ddayDisplayNode.parentNode && source.parentNode) {
+        source.parentNode.appendChild(ddayDisplayNode);
+      }
+      doc.body.dataset.v4DdaySynced = 'true';
+    }
+    if (raw === lastDdayRaw && ddayDisplayNode.childNodes?.length > 0) return;
+    lastDdayRaw = raw;
+    if (!raw) {
+      ddayDisplayNode.textContent = '';
+      return;
+    }
+    const futureMatch = raw.match(/^(.*?)\s*(\d+)일\s*남았습니다\.?$/);
+    if (futureMatch) {
+      const days = futureMatch[2];
+      ddayDisplayNode.innerHTML = `저희의 결혼식까지 <strong class="v4-dday-num">D-${esc(days)}</strong>`;
+    } else {
+      ddayDisplayNode.textContent = raw;
+    }
+  }
+
+  function syncEditorialPolish() {
+    withPausedObserver(() => {
+      // Ensure `.date-copy` keeps date & time cleanly separated into 2 non-wrapping lines
+      const dateCopy = doc.querySelector('#wedding-day .date-copy');
+      if (dateCopy && !dateCopy.querySelector('strong')) {
+        const raw = String(dateCopy.textContent || '').trim();
+        const nlIdx = raw.indexOf('\n');
+        const timeMatch = nlIdx >= 0 ? null : raw.match(/^(.*?)\s+((?:오전|오후)\s*\d+시(?:\s*\d+분)?.*)$/);
+        let line1 = '';
+        let line2 = '';
+        if (nlIdx >= 0) {
+          line1 = raw.slice(0, nlIdx).trim();
+          line2 = raw.slice(nlIdx + 1).trim();
+        } else if (timeMatch) {
+          line1 = timeMatch[1].trim();
+          line2 = timeMatch[2].trim();
+        }
+        if (line1 && line2) {
+          const dateSpan = doc.createElement('span');
+          dateSpan.className = 'v4-date-main';
+          dateSpan.textContent = line1;
+          const timeStrong = doc.createElement('strong');
+          timeStrong.className = 'v4-date-time';
+          timeStrong.textContent = line2;
+          dateCopy.replaceChildren?.(dateSpan, timeStrong);
+          if (!dateCopy.replaceChildren) {
+            dateCopy.innerHTML = `<span class="v4-date-main">${esc(line1)}</span><strong class="v4-date-time">${esc(line2)}</strong>`;
+          }
+        }
+      }
+
+      // Sync `#dday-text` into `.v4-dday-display` without colliding with `app.mjs` 1s timer
+      renderDdayDisplay();
+      const ddaySource = doc.getElementById('dday-text');
+      if (ddaySource && !ddayObserver && typeof win.MutationObserver === 'function') {
+        ddayObserver = new win.MutationObserver(() => {
+          renderDdayDisplay();
+        });
+        ddayObserver.observe(ddaySource, { childList: true, characterData: true, subtree: true });
+      }
+    });
+  }
+
   // 12. Guest Persona Preview (`?for=parents` / `?to=Name`)
   let personaBanner = null;
   function applyPersona({ mode = 'standard', guestName = '소중한 분' } = {}) {
@@ -1489,6 +1566,7 @@ export function mountV4Guest({ doc = globalThis.document, win = globalThis.windo
     syncFoldedPayFix();
     syncGuestbookComposer();
     syncCalendarDialog();
+    syncEditorialPolish();
     syncCompanionClearance();
     scheduleFitSingleLine();
     if (spotTarget) updateSpotPosition();
@@ -1498,6 +1576,7 @@ export function mountV4Guest({ doc = globalThis.document, win = globalThis.windo
   syncAccountsUi();
   syncGuestbookComposer();
   syncCalendarDialog();
+  syncEditorialPolish();
   scheduleFitSingleLine();
   if (doc.fonts?.ready && typeof doc.fonts.ready.then === 'function') {
     doc.fonts.ready.then(() => scheduleFitSingleLine()).catch(() => {});
@@ -1542,6 +1621,7 @@ export function mountV4Guest({ doc = globalThis.document, win = globalThis.windo
     syncFoldedPayFix();
     syncGuestbookComposer();
     syncCalendarDialog();
+    syncEditorialPolish();
     scheduleFitSingleLine();
   };
   doc.addEventListener?.('invitation:content-change', onStudioContentChange);
@@ -1549,6 +1629,7 @@ export function mountV4Guest({ doc = globalThis.document, win = globalThis.windo
 
   doc.addEventListener?.('lab:layout-changed', () => {
     syncAccountsUi();
+    syncEditorialPolish();
     syncCompanionClearance();
     scheduleFitSingleLine();
   });
@@ -1578,6 +1659,7 @@ export function mountV4Guest({ doc = globalThis.document, win = globalThis.windo
       if (!hasExternalMutation) return;
       if (features.galleryFold || features.guestSnap) syncGalleryEnhancements();
       syncFoldedPayFix();
+      syncEditorialPolish();
       scheduleFitSingleLine();
     });
     attachDomObserver();
