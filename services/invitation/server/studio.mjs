@@ -1,3 +1,4 @@
+import { normalizeV4Features } from '../../../shared/invitation/studio/v4-features.mjs';
 import { createEngagementStore, EngagementError } from './engagement.mjs';
 import { createHash } from 'node:crypto';
 import { normalizeComposition } from '../../../shared/invitation/studio/composition.mjs';
@@ -7,7 +8,7 @@ export const STUDIO_PATH = '/api/invitation/studio';
 export const STUDIO_BODY_LIMIT = 4 * 1024 * 1024;
 const ROOT = 'wedding_studio/sungso_20270306';
 const ID = /^[a-f0-9-]{36}$/i, HASH = /^[a-f0-9]{64}$/;
-export const isStudioRoute = path => new RegExp(`^${STUDIO_PATH}/(?:session|manage|published|album-previews|draft/[a-f0-9-]{36}|photo/[a-f0-9]{64}|media/[a-f0-9]{64}|engagement|reply|replies)$`, 'i').test(path);
+export const isStudioRoute = path => new RegExp(`^${STUDIO_PATH}/(?:session|manage|current|published|album-previews|draft/[a-f0-9-]{36}|photo/[a-f0-9]{64}|media/[a-f0-9]{64}|engagement|reply|replies)$`, 'i').test(path);
 const photoPath = new RegExp(`^${STUDIO_PATH}/photo/([a-f0-9]{64})$`);
 export class StudioError extends Error {
   constructor(message, code = 'INVALID_STUDIO', status = 400) { super(message); this.code = code; this.status = status; }
@@ -28,6 +29,11 @@ export function validateStudioSnapshot(value) {
   if (!value.composition || Object.keys(value.composition).some(k => !Object.hasOwn(composition, k))) fail('지원하지 않는 디자인 설정이에요.');
   let content;
   try { content = normalizeContentDraft(value.content); } catch (e) { fail(e.message); }
+  const v4 = value.content?.experience?.v4;
+  if (v4 !== undefined) {
+    if (!content.experience || !v4 || typeof v4 !== 'object' || Array.isArray(v4)) fail('V4 효과 설정 형식이 올바르지 않아요.');
+    content.experience.v4 = normalizeV4Features({ ...v4, rsvpSection: false });
+  }
   if (content.photos.some(p => p.src.length > 700000)) fail('공동 저장은 사진 한 장당 700KB까지 가능해요. 사진을 다시 추가하거나 크기를 줄여 주세요.');
   if (Buffer.byteLength(JSON.stringify(content)) > CONTENT_CLOUD_BYTES) fail('공동 초안의 사진·영상·음성은 합계 3MB까지 가능해요. 파일 크기나 수를 줄여 주세요.');
   return { composition, content };
@@ -59,6 +65,11 @@ export function createStudioStore({ db, now = Date.now }) {
       const doc = await db.doc(`${ROOT}/drafts/${id}`).get();
       const stored = doc.data();
       return { ...stored, snapshot: await hydrate(stored.snapshot) };
+    },
+    async current() {
+      const s = await getState(), release = s.releases.find(r => r.id === s.published);
+      if (!release || release.legacy) throw new StudioError('편집할 공개본이 없어요.', 'NOT_FOUND', 404);
+      return { id: release.id, snapshot: await hydrate(release.snapshot) };
     },
     async published() {
       const s = await getState(), release = s.releases.find(r => r.id === s.published);
@@ -250,6 +261,7 @@ export function createStudioApi({ store, authenticate, resizePhoto }) {
         if(path.endsWith('/replies'))return res.status(200).json({ok:true,...await store.engagement.read({manage:true})});
         if (path.endsWith('/session')) return res.status(200).json({ ok: true, role: member.role });
         if (path.endsWith('/manage')) return res.status(200).json({ ok: true, ...await store.read() });
+        if (path.endsWith('/current')) return res.status(200).json({ ok: true, ...await store.current() });
         if (path.includes('/draft/')) return res.status(200).json({ ok: true, draft: await store.draft(path.split('/').pop()) });
       }
       if (![STUDIO_PATH+'/manage',STUDIO_PATH+'/engagement',STUDIO_PATH+'/reply'].includes(path) || req.method !== 'POST') return res.status(405).json({ ok: false });

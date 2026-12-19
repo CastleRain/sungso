@@ -167,3 +167,31 @@ test('additional font choices and removed scenes round trip through private save
     assert.equal(published.composition.font,font);assert.equal(published.content.experience.values.hiddenScenes,'our-story,day-pass');
   }
 });
+
+test('V4 settings and original photos survive private current / active publication round trip', async () => {
+  const f=fixture(), a=save();
+  const src='data:image/jpeg;base64,/9j/AAAA';
+  a.snapshot.content.photos=[{id:'local_fixture',src,width:10,height:10}];
+  a.snapshot.content.experience={version:1,v4:{companionMode:'clay',calendarDraw:true,rsvpSection:true}};
+  await f.store.change(a,f.member);
+  await assert.rejects(f.store.current(),{status:404});
+  const operationId=randomUUID();
+  await f.store.change({action:'publish',id:a.id,operationId,expectedRevision:1,expectedDraftRevision:1},f.member);
+  const current=await f.store.current(), published=(await f.store.published()).release;
+  assert.equal(current.id,operationId);
+  assert.equal(current.snapshot.content.photos[0].src,src);
+  assert.equal(current.snapshot.content.experience.v4.companionMode,'clay');
+  assert.equal(published.snapshot.content.experience.v4.calendarDraw,true);
+  assert.equal(published.snapshot.content.experience.v4.rsvpSection,false);
+  const api=createStudioApi({store:f.store,authenticate:async req=>{
+    if(req.headers.authorization==='Bearer approved')return f.member;
+    throw Object.assign(Error('로그인 필요'),{code:'AUTH_REQUIRED',status:401});
+  }});
+  const server=createRenderServer({api:(_q,r)=>r.status(401).json({ok:false}),studio:api});
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));
+  try {
+    const url='http://127.0.0.1:'+server.address().port+STUDIO_PATH+'/current';
+    assert.equal((await fetch(url)).status,401);
+    assert.equal((await (await fetch(url,{headers:{Authorization:'Bearer approved'}})).json()).id,operationId);
+  }finally{await new Promise(r=>server.close(r));}
+});
