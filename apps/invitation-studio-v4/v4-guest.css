@@ -1517,6 +1517,107 @@ body[data-v4-guest="ready"] #guestbook-form .letter-submit:active {
   transform: scale(0.99);
 }
 
+/* (C-2) Refined Guestbook Message Cards (`#guestbook-list`, `#guestbook-all-list`) */
+body[data-v4-guest="ready"] .guestbook-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 !important;
+  margin: 18px 0 0 !important;
+}
+body[data-v4-guest="ready"] .guestbook-list li {
+  position: relative;
+  display: flex !important;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 !important;
+  padding: 16px 18px 14px !important;
+  border-radius: 16px !important;
+  border: 1px solid color-mix(in srgb, var(--line, #d8e2ea) 90%, var(--ink, #243b50)) !important;
+  background: var(--surface, #ffffff) !important;
+  box-shadow: 0 4px 14px rgba(24, 42, 62, 0.045) !important;
+  transform: none !important;
+  text-align: left;
+}
+body[data-v4-guest="ready"] .guestbook-list li::before {
+  display: none !important;
+}
+body[data-v4-guest="ready"] .guestbook-list .guest-head {
+  order: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line, #e2eaf0) 68%, transparent);
+}
+body[data-v4-guest="ready"] .guestbook-list .guest-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "V4SUIT", "SUIT", var(--font-title, serif);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink, #243b50);
+  letter-spacing: -0.015em;
+}
+body[data-v4-guest="ready"] .guestbook-list .guest-head strong::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent, #436c92) 72%, #ffffff);
+  flex: none;
+}
+body[data-v4-guest="ready"] .guestbook-list .guest-head time {
+  font-family: "V4SUIT", "SUIT", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted, #768a9b);
+  white-space: nowrap;
+}
+body[data-v4-guest="ready"] .guestbook-list .guest-message {
+  order: 1 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 2px 0 !important;
+  background: transparent !important;
+  color: var(--ink, #243b50);
+  font-family: var(--font-body, var(--font, serif));
+  font-size: 14.5px !important;
+  line-height: 1.72 !important;
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+body[data-v4-guest="ready"] .guestbook-list .guest-delete {
+  order: 2 !important;
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px !important;
+  height: 26px;
+  margin-top: 2px;
+  padding: 0 10px !important;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--line, #d8e2ea) 92%, transparent);
+  background: var(--paper, #f8fafc);
+  color: var(--muted, #6a7f91);
+  font-family: "V4SUIT", "SUIT", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+body[data-v4-guest="ready"] .guestbook-list .guest-delete:hover {
+  border-color: #e4b4be;
+  background: #fff5f7;
+  color: #b5485d;
+}
+
 /* (D) Calendar Save Entry Button (`calendarSaveButton`) & `#calendar-dialog` Sheet */
 body[data-v4-calendar-btn="false"] #wedding-day .save-date-action {
   display: none !important;
