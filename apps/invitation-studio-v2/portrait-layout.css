@@ -1,13 +1,11 @@
 /* Keep the guest invitation in a portrait column on wide screens. */
 .closing-section .closing-actions {
-  flex-wrap: wrap;
-  gap: 8px clamp(10px, 3vw, 24px);
+  gap: 8px;
 }
 
 .closing-actions > button,
 #album-open,
 .location-actions > .text-action {
-  flex: 0 0 auto;
   white-space: nowrap;
 }
 

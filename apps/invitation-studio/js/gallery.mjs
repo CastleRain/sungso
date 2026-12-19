@@ -9,14 +9,14 @@ export function fitPhotoRect(bounds, width, height) {
 }
 
 export function setupGallery({ photos: initialPhotos, motion, guest = false }) {
-  let photos = initialPhotos, index = 0, sourceButton, flight;
+  let photos = initialPhotos, index = 0, sourceButton, flight, albumDirty = true;
   const dialog = $('#photo-dialog'), full = $('#photo-full'), album = $('#album-dialog');
   const loadGuestPhoto = guest ? createGuestPhotoLoader() : null;
   if (guest) $('#photo-save')?.remove();
   function setImage(image, photo, { feature = false, immediate = false } = {}) {
     if (loadGuestPhoto && photo?.display) return loadGuestPhoto(image, photo.display, immediate);
     loadGuestPhoto?.(image);
-    const src = photo && (feature && !guest ? photo.src : photo.thumb || photo.src);
+    const src = photo && (feature && !guest ? photo.src : photo.thumb || photo.fullDisplay || photo.src);
     if (!src) image.removeAttribute('src');
     else if (image.getAttribute('src') !== src) image.src = src;
   }
@@ -37,15 +37,23 @@ export function setupGallery({ photos: initialPhotos, motion, guest = false }) {
       if (loadGuestPhoto) button.setAttribute('aria-label', `${i + 1}번째 사진 다시 보기`);
     });
     setImage(image, photo);
-    const arrow = document.createElement('span'); arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '↗';
+    const arrow = document.createElement('span'); arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '';
     button.append(image, arrow); return button;
+  }
+  function ensureAlbumGrid() {
+    if (!albumDirty) return;
+    albumDirty = false;
+    $('#album-full-grid').replaceChildren(...photos.map(photoButton));
+    document.dispatchEvent(new Event('lab:layout-changed'));
   }
   function render(next = photos) {
     cancelFlight();
     const previousId = photos[index]?.id; photos = next;
     index = Math.max(0, photos.findIndex(photo => photo.id === previousId));
     $('#gallery-grid').replaceChildren(...photos.slice(0, 6).map(photoButton));
-    $('#album-full-grid').replaceChildren(...photos.map(photoButton));
+    albumDirty = true;
+    if (album.open) ensureAlbumGrid();
+    else $('#album-full-grid').replaceChildren();
     $('#album-count').textContent = photos.length;
     $('#album-open').disabled = !photos.length;
     if (!photos.length) {
@@ -104,7 +112,7 @@ export function setupGallery({ photos: initialPhotos, motion, guest = false }) {
     const button = event.target.closest('[data-photo-index]');
     if (button) openPhoto(Number(button.dataset.photoIndex), button);
   });
-  $('#album-open').addEventListener('click', event => openDialog(album, event.currentTarget, '#album'));
+  $('#album-open').addEventListener('click', event => { ensureAlbumGrid(); openDialog(album, event.currentTarget, '#album'); });
   $('#photo-prev').addEventListener('click', () => move(-1)); $('#photo-next').addEventListener('click', () => move(1));
   $('#photo-retry').addEventListener('click', () => {
     loadGuestPhoto?.(full);
@@ -126,5 +134,5 @@ export function setupGallery({ photos: initialPhotos, motion, guest = false }) {
     fly(fitPhotoRect(stage, photo.width, photo.height), to, guest ? full.currentSrc : photo.src, { closing: true });
   });
   render();
-  return { openPhoto, render, setImage, openAlbum: () => openDialog(album, $('#album-open'), '#album'), get photos() { return photos; } };
+  return { openPhoto, render, setImage, openAlbum: () => { ensureAlbumGrid(); openDialog(album, $('#album-open'), '#album'); }, get photos() { return photos; } };
 }

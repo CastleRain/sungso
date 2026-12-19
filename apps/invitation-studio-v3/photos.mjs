@@ -25,7 +25,7 @@ export function mountPhotos(api,runtime){
    const before=current();add.disabled=true;
    try{
      if(photos().length>=CONTENT_MAX_PHOTOS)throw Error('사진첩에서 한 장을 뺀 뒤 다시 시도해 주세요.');
-     const maxBytes=Math.min(150000,CONTENT_CLOUD_BYTES-new TextEncoder().encode(JSON.stringify(before)).length-32768);
+     const maxBytes=Math.min(96000,CONTENT_CLOUD_BYTES-new TextEncoder().encode(JSON.stringify(before)).length-32768);
      if(maxBytes<6000)throw Error('공동 초안의 저장 공간을 확인해 주세요.');
      const photo=await prepareDraftPhoto(file,{maxBytes});
      if(current()!==before)throw Error('편집 내용이 바뀌어 사진 추가를 중지했어요. 다시 골라 주세요.');

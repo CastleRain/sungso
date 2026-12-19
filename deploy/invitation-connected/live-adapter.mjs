@@ -1,10 +1,16 @@
 const API = 'https://sungso-homehunt-api.onrender.com';
 const BOOK = '/api/invitation/v3/guestbook', ALBUM = '/api/invitation/v3/album';
 async function request(path, options = {}) {
-  const response = await fetch(API + path, { ...options, cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(55000) });
-  const data = await response.json();
-  if (!response.ok || !data.ok) throw Error(data.error || '연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
-  return data;
+  const isGet = !options.method || options.method === 'GET';
+  const waits = [0, 1800, 4500];
+  for (let i = 0; i < (isGet ? waits.length : 1); i++) {
+    if (waits[i]) await new Promise(resolve => setTimeout(resolve, waits[i]));
+    const response = await fetch(API + path, { ...options, cache: 'no-store', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(55000) });
+    if (isGet && [502, 503, 504].includes(response.status) && i < waits.length - 1) continue;
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw Error(data.error || '연결하지 못했어요. 잠시 후 다시 시도해 주세요.');
+    return data;
+  }
 }
 export function createLiveAdapter() {
   const key = 'sungso_guestbook_v3'; let clientId, proofs = {}, draft;
@@ -51,7 +57,7 @@ export async function loadPublicPhotos(fallback, content) {
   const ordered = order ? new Set(order) : null;
   const hasPublishedUploads = images.some(photo => !ordered || ordered.has(photo.id));
   const previews = hasPublishedUploads
-    ? fetch('/api/studio/album-previews', { signal: AbortSignal.timeout(6500), priority: 'low' })
+    ? fetch('/api/studio/album-previews', { signal: AbortSignal.timeout(4000), priority: 'low' })
       .then(response => response.ok ? response.json() : {}).catch(() => ({}))
     : Promise.resolve({});
   const known = new Set(images.map(photo => photo.id));
@@ -68,10 +74,12 @@ export async function loadPublicPhotos(fallback, content) {
     const src = new URL(photo.src, API);
     const display = new URL(src);
     display.searchParams.set('size', 'display');
+    const hashMatch = /^\/api\/invitation\/studio\/photo\/([a-f0-9]{64})$/.exec(photo.src);
+    const edgeHref = hashMatch ? `/api/studio/photo/${hashMatch[1]}?size=display` : display.href;
     const preview = available?.[photo.src];
     const bundled = typeof preview === 'string' && /^data:image\/(?:webp|jpeg|png);base64,/.test(preview);
-    all.set(photo.id, { ...photo, src: src.href, thumb: bundled ? preview : src.href,
-      display: bundled ? undefined : display.href, alt: '두 사람의 사진' });
+    all.set(photo.id, { ...photo, src: src.href, thumb: bundled ? preview : edgeHref,
+      display: bundled ? undefined : edgeHref, fullDisplay: edgeHref, fallbackDisplay: display.href, alt: '두 사람의 사진' });
   }
   return (order || [...all.keys()]).map(id => all.get(id)).filter(Boolean).slice(0, 50);
 }

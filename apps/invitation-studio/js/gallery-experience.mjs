@@ -53,7 +53,7 @@ export function mountGalleryExperience({ doc = document, win = window, gallery, 
   if (allowPhotoOpen) { focus.type = 'button'; focus.setAttribute('aria-haspopup', 'dialog'); }
   const picture = create('img', 'album-feature-image'); picture.loading = 'lazy'; picture.decoding = 'async';
   const error = create('span', 'album-image-error', '사진을 불러오지 못했어요.'); error.hidden = true;
-  const expand = create('span', 'album-expand', '크게 보기 ↗'); expand.setAttribute('aria-hidden', 'true');
+  const expand = create('span', 'album-expand', '크게 보기'); expand.setAttribute('aria-hidden', 'true');
   focus.append(picture, error); if (allowPhotoOpen) focus.append(expand); scene.append(focus);
   const controls = create('div', 'album-controls');
   const previous = create('button', 'album-previous', '←'), next = create('button', 'album-next', '→');
@@ -109,7 +109,7 @@ export function mountGalleryExperience({ doc = document, win = window, gallery, 
   }
   function move(delta) { if (photos.length > 1) select(albumStep(index, photos.length, delta), true); }
   function refresh() {
-    if (disposed) return;
+    if (disposed || doc.body?.dataset?.album === 'grid' || doc.body?.dataset?.album === 'masonry') return;
     const nextPhotos = Array.isArray(gallery.photos) ? gallery.photos : [];
     const nextFingerprint = JSON.stringify(nextPhotos.map(photo => [photo.id, photo.src, photo.thumb, photo.display, photo.alt, photo.width, photo.height]));
     if (nextFingerprint !== fingerprint) {

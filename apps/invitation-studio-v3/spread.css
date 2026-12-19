@@ -8,7 +8,7 @@ body main.paper>.hero[data-spread]{
   padding:calc(40px + var(--safe-top,0px)) 6% 26px;
   gap:clamp(10px,2svh,20px);height:auto;min-height:min(100svh,920px);
   grid-template-rows:auto auto minmax(240px,1fr) auto;
-  background:var(--paper) url('../assets/texture/paper-grain.png');color:var(--ink);
+  background:var(--paper);color:var(--ink);
   clip-path:none;container-type:inline-size;
 }
 body main.paper>.hero[data-spread]::before,body main.paper>.hero[data-spread]::after,

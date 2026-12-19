@@ -176,7 +176,6 @@ function updateCountdown() {
     if (!first && motion() && !document.hidden) { element.classList.remove('is-changing'); void element.offsetWidth; element.classList.add('is-changing'); }
   });
   $('#dday-text').textContent = count.calendarDaysLeft === 0 ? '오늘, 저희 결혼합니다.' : count.phase === 'past' ? '함께해 주셔서 감사합니다.' : `저희의 결혼식이 ${count.calendarDaysLeft}일 남았습니다.`;
-  $('#quick-menu-toggle>span').textContent = '더 보기';
 }
 updateCountdown(); const countdownTimer = setInterval(() => { if (!document.hidden) updateCountdown(); }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) updateCountdown(); });
@@ -249,7 +248,10 @@ window.addEventListener('message', event => {
 
 const featureResults = await Promise.allSettled([setupAccounts(adapter, { published: config.mode === 'published' }), setupGuestbook(adapter)]);
 featureResults.forEach((result, index) => {
-  if (result.status === 'rejected') { console.error(`Invitation feature ${index} failed`, result.reason); toast('일부 체험 기능을 준비하지 못했어요. 새로고침해 주세요.'); }
+  if (result.status === 'rejected') {
+    console.error(`Invitation feature ${index} failed`, result.reason);
+    if (!isPublished) toast('일부 체험 기능을 준비하지 못했어요. 새로고침해 주세요.');
+  }
 });
 expanded = mountExpandedScenes({config,gallery,adapter,motion,composition,onWedding:()=>updateCountdown()});
 expanded.mountSocial(mountExpandedSocial({config,adapter,motion}));

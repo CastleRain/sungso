@@ -1,39 +1,195 @@
-/* Let the paper breathe at the start of a chapter, then keep related
-   details together. Per-section inline scaling still takes precedence. */
-body[data-spacing=stationery] main.paper>#invitation{padding-block:clamp(46px,13vw,66px) 24px}
-body[data-spacing=stationery] main.paper>#wedding-day{padding-block:30px 26px}
-body[data-spacing=stationery] main.paper>#gallery{padding-block:34px 27px}
-body[data-spacing=stationery] main.paper>#location{padding-block:34px 29px}
-body[data-spacing=stationery] main.paper>#guestbook{padding-top:36px}
-body[data-spacing=stationery] main.paper #invitation .family-lines{margin-top:26px}
-body[data-spacing=stationery] main.paper #invitation .family-person>p:first-child{color:color-mix(in srgb,var(--ink) 80%,var(--paper));font-size:13px;word-break:keep-all}
-body[data-spacing=stationery] main.paper :is(#wedding-day,#gallery,#location,#guestbook) .section-title{margin-bottom:19px}
-body[data-spacing=stationery][data-date=compact]:not([data-calendar-mark=ring]) #wedding-day .date-face{padding-block:2px 14px}
-body[data-spacing=stationery][data-date=compact]:not([data-calendar-mark=ring]) #wedding-day .calendar{max-width:314px}
-body[data-spacing=stationery][data-date=compact]:not([data-calendar-mark=ring]) #wedding-day :is(th,td){font-size:14px;color:var(--ink);height:30px}
+/* Let each chapter breathe with generous editorial margins and clean hierarchy.
+   Per-section inline scaling still takes precedence. */
+body[data-spacing=stationery] main.paper>#invitation{padding-block:clamp(78px,18vw,94px) clamp(68px,15vw,82px)}
+body[data-spacing=stationery] main.paper>#wedding-day{padding-block:clamp(72px,16vw,86px)}
+body[data-spacing=stationery] main.paper>#gallery{padding-block:clamp(74px,16vw,88px)}
+body[data-spacing=stationery] main.paper>#location{padding-block:clamp(74px,16vw,88px)}
+body[data-spacing=stationery] main.paper>#guestbook{padding-block:clamp(74px,16vw,88px)}
+body[data-spacing=stationery] main.paper #invitation .family-lines{margin-top:32px}
+body[data-spacing=stationery] main.paper #invitation .family-person>p:first-child{color:color-mix(in srgb,var(--ink) 78%,var(--paper));font-size:13px;word-break:keep-all}
+body[data-spacing=stationery] main.paper :is(#wedding-day,#gallery,#location,#guestbook) .section-title{margin-bottom:34px}
+body[data-spacing=stationery][data-date=compact]:not([data-calendar-mark=ring]) #wedding-day .date-face{padding-block:2px 18px}
+body[data-spacing=stationery][data-date=compact]:not([data-calendar-mark=ring]) #wedding-day .calendar{max-width:324px}
+body[data-spacing=stationery][data-date=compact]:not([data-calendar-mark=ring]) #wedding-day :is(th,td){font-size:14px;color:var(--ink);height:34px}
 body[data-spacing=stationery][data-date=compact]:not([data-calendar-mark=ring]) #wedding-day :is(th,td):first-child{color:#a0575c}
-body[data-spacing=stationery][data-date=compact] #wedding-day .countdown-band{margin-top:8px;padding-block:8px}
-body[data-spacing=stationery][data-album=grid] main.paper #gallery .gallery-grid{gap:5px}
-body[data-spacing=stationery][data-album=grid] main.paper #gallery .gallery-grid>button{padding:0;border:0;box-shadow:none;border-radius:1px}
-body[data-spacing=stationery][data-album=grid] main.paper #gallery .gallery-tools{margin-top:10px}
-body[data-spacing=stationery][data-arrival=unfold] #location .arrival-title{padding:0 0 15px}
-body[data-spacing=stationery][data-arrival=unfold] #location .venue{line-height:1.55;font-size:19px}
-body[data-spacing=stationery][data-arrival=unfold] #location .address{margin-top:6px;font-size:13px;color:color-mix(in srgb,var(--ink) 82%,var(--paper));word-break:keep-all}
-body[data-spacing=stationery][data-arrival=unfold] #location .arrival-card .map-frame{height:clamp(172px,49vw,212px)}
-body[data-spacing=stationery][data-arrival=unfold] #location .arrival-card .map-apps{margin-top:10px}
-body[data-spacing=stationery][data-arrival=unfold] #location .arrival-card .location-actions{margin:3px 0}
-body[data-spacing=stationery][data-arrival=unfold] #location .location-actions .text-action{font-size:13px;min-height:44px}
-body[data-spacing=stationery][data-arrival=unfold] #location .journey{padding:0 2px;margin-top:9px}
-body[data-spacing=stationery][data-arrival=unfold] #location .journey-tabs{margin-bottom:12px;justify-content:center;gap:38px}
-body[data-spacing=stationery][data-arrival=unfold] #location .journey-tabs button{font-size:14px;min-width:72px}
-body[data-spacing=stationery][data-arrival=unfold] #location .arrival-steps li{padding-block:7px 11px;padding-left:25px;gap:10px}
-body[data-spacing=stationery][data-arrival=unfold] #location .arrival-steps li>div{display:flex;align-items:baseline;gap:0 10px;flex-wrap:wrap;text-align:left}
-body[data-spacing=stationery][data-arrival=unfold] #location .arrival-steps li p{margin-top:0;font-size:13px;color:color-mix(in srgb,var(--ink) 74%,var(--paper))}
-body[data-spacing=stationery][data-arrival=unfold] #location .journey-note{margin-top:8px}
-body[data-navigation=compact] .experience-dock{transition:opacity .2s,translate .25s}
-body[data-navigation=compact] .experience-dock.reading-down:not(:focus-within):not(:hover){opacity:0;translate:0 120%;pointer-events:none}
+body[data-spacing=stationery][data-date=compact] #wedding-day .countdown-band{margin-top:12px;padding-block:12px}
+body[data-spacing=stationery][data-album=grid] main.paper #gallery .gallery-grid{gap:8px}
+body[data-spacing=stationery][data-album=grid] main.paper #gallery .gallery-grid>button{padding:0;border:0;box-shadow:none;border-radius:4px;overflow:hidden}
+body[data-spacing=stationery][data-album=grid] main.paper #gallery .gallery-tools{margin-top:24px;justify-content:center}
+body[data-spacing=stationery][data-arrival=unfold] #location .arrival-title{padding:0 0 20px}
+body[data-spacing=stationery][data-arrival=unfold] #location .venue{line-height:1.6;font-size:20px}
+body[data-spacing=stationery][data-arrival=unfold] #location .address{margin-top:8px;font-size:13.5px;color:var(--muted);word-break:keep-all}
+body[data-spacing=stationery][data-arrival=unfold] #location .arrival-card .map-frame{height:clamp(196px,52vw,224px);border-radius:12px}
+body[data-spacing=stationery][data-arrival=unfold] #location .arrival-card .map-apps{margin:10px 0 0;gap:8px}
+body[data-spacing=stationery][data-arrival=unfold] #location .arrival-card .location-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0 0;gap:8px}
+body[data-spacing=stationery][data-arrival=unfold] #location .location-actions .text-action{width:100%;font-size:13px;font-weight:500;min-height:42px;border-radius:10px;background:var(--soft);border:1px solid color-mix(in srgb,var(--line) 80%,transparent);box-shadow:none}
+body[data-spacing=stationery][data-arrival=unfold] #location .journey{
+  margin-top:20px;
+  padding:18px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:var(--surface,#fff);
+  box-shadow:0 6px 20px rgba(24,38,52,.04);
+}
+body[data-spacing=stationery][data-arrival=unfold] #location .journey-tabs{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:4px;
+  margin-bottom:16px;
+  padding:4px;
+  border:0;
+  border-radius:12px;
+  background:var(--soft);
+}
+body[data-spacing=stationery][data-arrival=unfold] #location .journey-tabs button{
+  position:relative;
+  min-width:0;
+  min-height:38px;
+  padding:6px 10px;
+  border-radius:9px;
+  background:transparent;
+  font-size:13.5px;
+  font-weight:500;
+  color:var(--muted);
+  box-shadow:none;
+}
+body[data-spacing=stationery][data-arrival=unfold] #location .journey-tabs [aria-selected=true]{
+  background:var(--surface,#fff);
+  color:var(--ink);
+  font-weight:600;
+  box-shadow:0 2px 6px rgba(20,35,48,.08);
+}
+body[data-spacing=stationery][data-arrival=unfold] #location .journey-tabs [aria-selected=true]:after{
+  display:none;
+}
+body[data-spacing=stationery][data-arrival=unfold] #location .journey [role=tabpanel]{
+  min-height:0;
+}
+body[data-spacing=stationery][data-arrival=unfold] #location .arrival-steps{
+  position:relative;
+  display:grid;
+  gap:14px;
+  padding:2px 0;
+}
+body[data-spacing=stationery][data-arrival=unfold] #location .arrival-steps:before,
+body[data-spacing=stationery][data-arrival=unfold] #location .arrival-steps:after,
+body[data-spacing=stationery][data-arrival=unfold] #location .step-dot{
+  display:none;
+}
+body[data-spacing=stationery][data-arrival=unfold] #location .arrival-steps li{
+  position:relative;
+  display:grid;
+  grid-template-columns:26px minmax(0,1fr);
+  align-items:start;
+  gap:12px;
+  padding:0;
+  border:0;
+}
+body[data-spacing=stationery][data-arrival=unfold] #location .arrival-steps li:not(:last-child):after{
+  content:"";
+  position:absolute;
+  left:12.5px;
+  top:26px;
+  bottom:-14px;
+  width:1px;
+  background:var(--line);
+}
+body[data-spacing=stationery][data-arrival=unfold] #location .arrival-steps li>small{
+  display:inline-grid;
+  place-items:center;
+  width:26px;
+  height:26px;
+  margin-top:1px;
+  padding:0;
+  border-radius:50%;
+  background:var(--soft);
+  border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));
+  font:600 11.5px/1 var(--roman);
+  letter-spacing:0;
+  color:var(--accent);
+  z-index:1;
+}
+body[data-spacing=stationery][data-arrival=unfold] #location .arrival-steps li:last-child>small{
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#fff;
+}
+body[data-spacing=stationery][data-arrival=unfold] #location .arrival-steps li>div{
+  display:grid;
+  gap:2px;
+  text-align:left;
+}
+body[data-spacing=stationery][data-arrival=unfold] #location .arrival-steps li strong{
+  font-size:14.5px;
+  font-weight:500;
+  line-height:1.45;
+  color:var(--ink);
+}
+body[data-spacing=stationery][data-arrival=unfold] #location .arrival-steps li p{
+  margin-top:0;
+  font-size:13px;
+  line-height:1.55;
+  color:var(--muted);
+}
+body[data-spacing=stationery][data-arrival=unfold] #location .journey-note{
+  margin:14px 0 0;
+  padding:10px 0 0;
+  border-top:1px dashed var(--line);
+  font-size:12px;
+  line-height:1.6;
+  color:var(--muted);
+  text-align:left;
+}
+body[data-spacing=stationery][data-arrival=unfold] #location #arrival-car-panel:not([hidden]){
+  display:grid;
+  gap:10px;
+  padding:0;
+  border:0;
+}
+body[data-spacing=stationery][data-arrival=unfold] #location .car-destination{
+  gap:3px;
+  padding:0;
+  border-radius:0;
+  background:transparent;
+  border:0;
+  text-align:left;
+}
+body[data-spacing=stationery][data-arrival=unfold] #location .car-destination strong{
+  font-size:15px;
+  font-weight:600;
+  color:var(--ink);
+}
+body[data-spacing=stationery][data-arrival=unfold] #location .car-destination span{
+  font-size:13px;
+  color:var(--muted);
+}
+body[data-spacing=stationery][data-arrival=unfold] #location #arrival-car-panel [data-copy-address]{
+  flex:none;
+  min-height:36px;
+  padding:0 14px;
+  border-radius:999px;
+  background:var(--surface,#fff);
+}
+body[data-spacing=stationery] #location .expanded-content{margin-top:10px;margin-bottom:0}
+body[data-navigation=compact] .experience-dock{transition:opacity .22s,translate .25s}
+body[data-navigation=compact] .experience-dock.reading-down:not(:focus-within):not(:hover){opacity:.94;translate:0 2px;pointer-events:auto}
 .motion-off body[data-navigation=compact] .experience-dock{transition:none}
-/* The clock counts full 24-hour intervals. Avoid a competing calendar-day
-   number on the same page. Keep the wedding day and post-ceremony greeting. */
-body[data-spacing=stationery][data-date=compact] #wedding-day #dday-text.future-days{display:none}
-body[data-spacing=stationery][data-date=compact][data-calendar-mark=ring] #wedding-day .save-date-action{margin-top:12px}
+/* Keep the warm D-day summary line visible below the countdown. */
+body[data-spacing=stationery][data-date=compact] #wedding-day #dday-text{
+  display:block;margin:14px 0 0;font-size:13.5px;letter-spacing:.01em;
+  color:color-mix(in srgb,var(--ink) 78%,var(--paper));
+}
+body[data-spacing=stationery] #wedding-day .save-date-action{
+  display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:42px;
+  margin:16px auto 0;padding:0 22px;border:1px solid color-mix(in srgb,var(--ink) 16%,var(--line));
+  border-radius:999px;background:var(--surface,#fff);color:var(--ink);
+  box-shadow:0 2px 8px rgba(24,36,48,.04);text-decoration:none;
+}
+body[data-spacing=stationery] #wedding-day .save-date-action>span{display:none}
+body[data-spacing=stationery] #wedding-day .save-date-action b{
+  padding:0;border:0;background:none;box-shadow:none;font:500 13.5px/1 var(--font);color:inherit;text-decoration:none;
+}
+body[data-spacing=stationery] #wedding-day .save-date-action:hover{
+  border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 4%,#fff);
+}
+body[data-spacing=stationery][data-date=compact][data-calendar-mark=ring] #wedding-day .save-date-action{margin-top:14px}

@@ -20,6 +20,7 @@ export function mountContentScenes({ doc = document, win = window, gallery, enab
   const reduced = win.matchMedia?.('(prefers-reduced-motion: reduce)');
   const cleanups = [], decorations = [];
   let choices = contentChoices(composition), requested = Boolean(enabled), scrollEnabled = true, frame = 0, disposed = false, progress = 0;
+  doc.body.dataset.story = choices.story; doc.body.dataset.album = choices.album;
   const album = albumFactory({ doc, win, gallery, enabled: false });
   const active = () => requested && !reduced?.matches && !disposed;
   const blocked = () => doc.hidden || Boolean(doc.querySelector('dialog[open]'));
@@ -81,7 +82,7 @@ export function mountContentScenes({ doc = document, win = window, gallery, enab
     album.setPresentation?.(choices.album);
     // Keep the same album controller and thumbnail nodes through every presentation.
     if (grid) grid.hidden = !isThumbnailAlbum(choices.album);
-    sync(); album.refresh();
+    sync(); if (!isThumbnailAlbum(choices.album)) album.refresh();
   }
   listen(win, 'scroll', queue, { passive: true });
   listen(win, 'resize', queue, { passive: true });

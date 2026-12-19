@@ -47,7 +47,7 @@ function firstScene({doc,win,motion,getOpening,guest}){
     const area=put('div','mail-art','',stage);
     const hint=put('p','mail-hint',seal?'봉인을 눌러 초대장을 열어 주세요':'반짝이는 별 세 개를 찾아보세요',stage);
     hint.id='mail-caption';hint.setAttribute('aria-live','polite');
-    const skip=put('button','mail-skip','바로 보기 ↗');
+    const skip=put('button','mail-skip','바로 보기');
     let timer,done=false;
     const finish=(ink=true)=>{
       if(done)return;done=true;

@@ -146,15 +146,15 @@ export async function prepareDraftPhoto(file, { win = globalThis, doc = globalTh
     if (!(width > 0 && height > 0) || width * height > 100_000_000) throw new Error('사진 크기가 너무 커요. 1억 화소 이하 사진을 선택해 주세요.');
     const compact = maxBytes < CONTENT_PHOTO_BYTES;
     const canvas = doc.createElement('canvas');
-    const edges = compact ? [1080, 840, 640, 480, 360, 280] : [1440];
+    const edges = compact ? [960, 780, 620, 480, 360, 280] : [1160];
     for (const edge of edges) {
       const scale = Math.min(1, edge / Math.max(width, height));
       canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));
       const context = canvas.getContext('2d'); if (!context) throw new Error('사진을 준비하지 못했어요.');
       context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height); context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      for (const quality of compact ? [.8, .66, .52] : [.82, .62]) {
-        let src = canvas.toDataURL(compact ? 'image/webp' : 'image/jpeg', quality);
-        if (compact && !src.startsWith('data:image/webp;')) src = canvas.toDataURL('image/jpeg', quality);
+      for (const quality of compact ? [.74, .6, .48] : [.78, .6]) {
+        let src = canvas.toDataURL('image/webp', quality);
+        if (!src.startsWith('data:image/webp;')) src = canvas.toDataURL('image/jpeg', quality);
         if (src.length > maxBytes) continue;
         validateRaster(src);
         return { id: `local_${win.crypto.randomUUID()}`, src, width: canvas.width, height: canvas.height };

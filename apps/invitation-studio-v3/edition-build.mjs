@@ -53,8 +53,8 @@ ${client.slice(start,end)}
 }
 const panels=preparePanels();
 const firstMode=config.publication.snapshot.content?.experience?.values?.opening;
-const printCover=(composition.cover==='aperture'&&composition.spacing==='stationery')||['magazine','film','type','diptych'].includes(composition.cover);
-if(!printCover&&!['wax','scratch'].includes(firstMode))await panels;
+const printCover=composition.layout==='quiet'||(composition.cover==='aperture'&&composition.spacing==='stationery')||['magazine','film','type','diptych'].includes(composition.cover);
+if(!printCover&&!['wax','scratch'].includes(firstMode))await Promise.race([panels,new Promise(resolve=>setTimeout(resolve,250))]);
 `;
     await writeFile(app,client.slice(0,start)+startup+client.slice(end));
     const boot=join(root,'js/intro-boot.js'),js=await readFile(boot,'utf8');

@@ -66,21 +66,43 @@
 .closing-actions > [data-share-sample] { display:none; }
 body[data-sharing="airy"] .closing-section .closing-actions {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
-  max-width:240px; gap:13px 0; margin-inline:auto;
+  max-width:320px; gap:10px; margin-inline:auto;
 }
-body[data-sharing="airy"] .closing-actions > :is(#share-invitation,#copy-link) {
-  flex-direction:column; gap:4px; padding:5px 2px; border:0; border-radius:0; min-height:52px;
-  font-size:clamp(12px,3.8vw,15px); white-space:nowrap; color:var(--accent);
+body[data-sharing="airy"] .closing-actions > #share-invitation {
+  flex-direction:row; gap:6px; padding:0 16px; border:1px solid var(--ink); border-radius:999px; min-height:44px;
+  background:var(--ink); font-size:13.5px; font-weight:500; white-space:nowrap; color:#fff;
+  box-shadow:0 6px 18px color-mix(in srgb,var(--ink) 14%,transparent);
+}
+body[data-sharing="airy"] .closing-actions > #share-invitation:hover {
+  border-color:var(--accent); background:var(--accent); color:#fff;
+}
+body[data-sharing="airy"] .closing-actions:has(> #kakao-share:not([hidden])) > #share-invitation {
+  border:1px solid color-mix(in srgb,var(--ink) 16%,var(--line)); background:var(--surface,#fff); color:var(--ink);
+  box-shadow:0 2px 8px rgba(24,36,48,.04);
+}
+body[data-sharing="airy"] .closing-actions:has(> #kakao-share:not([hidden])) > #share-invitation:hover {
+  border-color:var(--accent); color:var(--accent); background:color-mix(in srgb,var(--accent) 4%,#fff);
+}
+body[data-sharing="airy"] .closing-actions > #copy-link {
+  flex-direction:row; gap:6px; padding:0 16px; border:1px solid color-mix(in srgb,var(--ink) 16%,var(--line)); border-radius:999px; min-height:44px;
+  background:var(--surface,#fff); font-size:13.5px; font-weight:500; white-space:nowrap; color:var(--ink);
+  box-shadow:0 2px 8px rgba(24,36,48,.04);
+}
+body[data-sharing="airy"] .closing-actions > #copy-link:hover {
+  border-color:var(--accent); color:var(--accent); background:color-mix(in srgb,var(--accent) 4%,#fff);
 }
 body[data-sharing="airy"] .closing-actions .share-arrow { display:none; }
-body[data-sharing="airy"] .closing-actions #copy-link { border-inline-start:1px solid var(--line); }
 body[data-sharing="airy"] .closing-actions .share-line-icon {
-  display:block; width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.25;
+  display:block; width:15px; height:15px; flex:none; fill:none; stroke:currentColor; stroke-width:1.45;
 }
 body[data-sharing="airy"] .closing-actions > #kakao-share:not([hidden]) {
-  grid-column:1/-1; display:flex; align-items:center; justify-content:center; gap:10px;
-  margin:0; min-height:48px; border:1px solid var(--line); border-radius:28px; color:var(--accent);
-  font-size:clamp(13px,3.9vw,16px); white-space:nowrap; background:var(--soft);
+  grid-column:1/-1; display:flex; align-items:center; justify-content:center; gap:8px;
+  margin:0; min-height:46px; border:1px solid var(--ink); border-radius:999px; color:#fff;
+  font-size:13.5px; font-weight:500; white-space:nowrap; background:var(--ink);
+  box-shadow:0 6px 18px color-mix(in srgb,var(--ink) 14%,transparent);
+}
+body[data-sharing="airy"] .closing-actions > #kakao-share:not([hidden]):hover {
+  border-color:var(--accent); background:var(--accent); color:#fff;
 }
 body[data-sharing="airy"] #kakao-share::before {
   content:""; width:13px; height:10px; border:1px solid; border-radius:55% 55% 55% 35%; flex:none;
@@ -88,47 +110,66 @@ body[data-sharing="airy"] #kakao-share::before {
 body[data-sharing="airy"] .closing-actions button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 
 /* The editorial preset keeps the selected motion and uses the existing scene markup. */
-body:is([data-spacing="editorial"],[data-spacing="stationery"]) :is(#wedding-day,#location,#gallery,#guestbook) .section-title > .eyebrow { display:none; }
-body:is([data-spacing="editorial"],[data-spacing="stationery"]) :is(#wedding-day,#location,#gallery,#guestbook) .section-title { margin-bottom:18px; }
+body:is([data-spacing="editorial"],[data-spacing="stationery"]) :is(#invitation,#wedding-day,#our-story,#location,#gallery,#guestbook) .eyebrow {
+  display:block; font:400 10.5px/1.6 var(--roman); letter-spacing:.24em; text-transform:uppercase;
+  color:var(--muted); opacity:.74; margin:0 0 8px;
+}
+body:is([data-spacing="editorial"],[data-spacing="stationery"]) :is(#wedding-day,#location,#gallery,#guestbook) .section-title { margin-bottom:32px; }
 body:is([data-spacing="editorial"],[data-spacing="stationery"]) :is(#location,#gallery) .section-title > p:last-child { display:none; }
 
 body:is([data-spacing="editorial"],[data-spacing="stationery"])[data-date="compact"] .date-ticket { background:transparent; border:0; }
 body:is([data-spacing="editorial"],[data-spacing="stationery"])[data-date="compact"] .date-month { display:none; }
-body:is([data-spacing="editorial"],[data-spacing="stationery"])[data-date="compact"] .date-face { padding:0 12px 20px; }
-body:is([data-spacing="editorial"],[data-spacing="stationery"])[data-date="compact"] .date-copy { display:block; font:19px/1.6 var(--font-title); }
-body:is([data-spacing="editorial"],[data-spacing="stationery"])[data-date="compact"] .date-copy strong { display:block; margin-top:5px; font-size:15px; }
-body:is([data-spacing="editorial"],[data-spacing="stationery"])[data-date="compact"] .calendar { border-block:1px solid var(--line); padding-block:8px; }
-body:is([data-spacing="editorial"],[data-spacing="stationery"])[data-date="compact"] .countdown-band { background:var(--soft); margin-top:8px; padding-block:14px; }
+body:is([data-spacing="editorial"],[data-spacing="stationery"])[data-date="compact"] .date-face { padding:0 12px 22px; }
+body:is([data-spacing="editorial"],[data-spacing="stationery"])[data-date="compact"] .date-copy { display:block; font:400 18.5px/1.65 var(--font-title); }
+body:is([data-spacing="editorial"],[data-spacing="stationery"])[data-date="compact"] .date-copy strong { display:block; margin-top:6px; font-size:15px; font-weight:400; color:var(--muted); }
+body:is([data-spacing="editorial"],[data-spacing="stationery"])[data-date="compact"] .calendar { border-block:1px solid var(--line); padding-block:14px; }
+body:is([data-spacing="editorial"],[data-spacing="stationery"])[data-date="compact"] .countdown-band { background:var(--soft); margin-top:12px; padding-block:16px; }
 
 body:is([data-spacing="editorial"],[data-spacing="stationery"]) #location .arrival-card {
-  border:0; box-shadow:none; background:transparent; border-radius:0;
+  padding:0; border:0; box-shadow:none; background:transparent; border-radius:0;
 }
 body:is([data-spacing="editorial"],[data-spacing="stationery"]) #location .arrival-top { display:none; }
-body:is([data-spacing="editorial"],[data-spacing="stationery"]) #location .arrival-title { padding:0 0 16px; }
-body:is([data-spacing="editorial"],[data-spacing="stationery"]) #location .arrival-title .venue { font-size:clamp(20px,5vw,24px); }
-body:is([data-spacing="editorial"],[data-spacing="stationery"]) #location .arrival-title .venue strong { font-size:.77em; }
-body:is([data-spacing="editorial"],[data-spacing="stationery"]) #location .arrival-card .map-frame { margin-inline:0; }
+body:is([data-spacing="editorial"],[data-spacing="stationery"]) #location .arrival-title { padding:0 0 20px; }
+body:is([data-spacing="editorial"],[data-spacing="stationery"]) #location .arrival-title .venue { font-size:clamp(19px,4.8vw,22px); }
+body:is([data-spacing="editorial"],[data-spacing="stationery"]) #location .arrival-title .venue strong { font-size:.78em; font-weight:400; color:var(--muted); }
+body:is([data-spacing="editorial"],[data-spacing="stationery"]) #location .arrival-card .map-frame { margin-inline:0; border-radius:8px; }
 body:is([data-spacing="editorial"],[data-spacing="stationery"]) #location .arrival-card .map-apps {
-  margin-inline:0;
-  gap:6px;
+  margin:10px 0 0;
+  gap:8px;
 }
 body:is([data-spacing="editorial"],[data-spacing="stationery"]) #location .arrival-card .map-apps > :is(a,button) {
-  min-height:48px;
+  min-height:46px;
   display:flex;
   justify-content:center;
-  gap:4px;
-  padding:4px 2px;
-  font-size:11px;
+  gap:6px;
+  padding:0 6px;
+  font-size:12.5px;
   white-space:nowrap;
+  border-radius:12px;
 }
-body:is([data-spacing="editorial"],[data-spacing="stationery"]) #location .map-apps > :is(a,button) img { width:18px; height:18px; }
-body:is([data-spacing="editorial"],[data-spacing="stationery"]) #location .map-apps > :is(a,button) span { display:none; }
+body:is([data-spacing="editorial"],[data-spacing="stationery"]) #location .map-apps > :is(a,button) img { width:19px; height:19px; }
+body:is([data-spacing="editorial"],[data-spacing="stationery"]) #location .map-apps > :is(a,button) .map-label { display:inline-block; }
+body:is([data-spacing="editorial"],[data-spacing="stationery"]) #location .arrival-card .location-actions {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:8px 0 0;
+}
+body:is([data-spacing="editorial"],[data-spacing="stationery"]) #location .arrival-card .location-actions > .text-action {
+  width:100%; min-height:42px; padding:0 12px; border-radius:10px;
+  background:var(--soft); border:1px solid color-mix(in srgb,var(--line) 80%,transparent);
+  font-size:13px; font-weight:500; box-shadow:none;
+}
 
-body:is([data-spacing="editorial"],[data-spacing="stationery"]) #guestbook-write { width:min(100%,230px); min-height:52px; margin:0 auto; padding:12px 10px; }
+body:is([data-spacing="editorial"],[data-spacing="stationery"]) #guestbook-write {
+  width:min(100%,240px); min-height:46px; margin:16px auto 0; padding:0 22px;
+  border:1px solid var(--ink); border-radius:999px; background:var(--ink); color:#fff;
+  font-size:14px; font-weight:500; box-shadow:0 6px 18px color-mix(in srgb,var(--ink) 14%,transparent);
+}
+body:is([data-spacing="editorial"],[data-spacing="stationery"]) #guestbook-write:hover {
+  background:var(--accent); border-color:var(--accent); color:#fff;
+}
 body:is([data-spacing="editorial"],[data-spacing="stationery"]) #guestbook-write small { display:none; }
 body:is([data-spacing="editorial"],[data-spacing="stationery"]) #guestbook .guestbook-list:empty { margin:0; }
-body:is([data-spacing="editorial"],[data-spacing="stationery"]) #guestbook .guestbook-tools { margin-top:4px; }
-body:is([data-spacing="editorial"],[data-spacing="stationery"]) .closing-section .script-title { font-size:clamp(39px,11vw,52px); }
+body:is([data-spacing="editorial"],[data-spacing="stationery"]) #guestbook .guestbook-tools { margin-top:8px; }
+body:is([data-spacing="editorial"],[data-spacing="stationery"]) .closing-section .script-title { font-size:clamp(36px,10vw,46px); }
 body:is([data-spacing="editorial"],[data-spacing="stationery"]) .closing-section .preview-signature { display:none; }
 
 .accounts-section .section-title .account-disclosures-heading {
@@ -141,11 +182,9 @@ body:not([data-gifting="folded"]) :is(#account-disclosures,.account-folded-title
 #account-disclosures details {
   --account-rule: color-mix(in srgb,var(--line) 76%,var(--muted));
   border:1px solid var(--account-rule);
-  border-radius:8px; margin-block:10px; overflow:hidden;
-  background-color:color-mix(in srgb,var(--paper) 94%,#eee8df);
-  background-image:url("../assets/texture/paper-grain.png");
-  background-size:192px 192px;
-  box-shadow:0 2px 7px #2234470a;
+  border-radius:10px; margin-block:10px; overflow:hidden;
+  background-color:var(--surface, var(--paper));
+  box-shadow:0 2px 10px #22344708;
 }
 #account-disclosures summary {
   display:flex; align-items:center; justify-content:space-between; gap:12px;
@@ -195,10 +234,10 @@ body[data-gifting="letter"] #account-disclosures summary { background:#ffffff45;
 #account-disclosures .account-copy::after,
 #account-disclosures .account-copy::before { display:none; }
 #account-disclosures .account-copy-face {
-  display:flex; align-items:center; justify-content:center; gap:3px;
-  width:100%; min-height:28px; padding:2px 4px;
-  border:1px solid var(--account-rule); border-radius:5px;
-  background:#ffffff80; box-shadow:0 1px 3px #22344710;
+  display:flex; align-items:center; justify-content:center; gap:4px;
+  width:100%; min-height:30px; padding:3px 10px;
+  border:1px solid color-mix(in srgb,var(--accent) 26%,var(--account-rule)); border-radius:999px;
+  background:var(--surface,#fff); font-weight:500; box-shadow:0 1px 4px rgba(34,52,71,.06);
 }
 #account-disclosures .account-copy svg {
   display:none; flex:none; width:13px; height:13px; fill:none; stroke:currentColor;
@@ -213,18 +252,24 @@ body[data-gifting="letter"] #account-disclosures summary { background:#ffffff45;
 #account-disclosures .account-copy:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 .account-copy-feedback { color:var(--muted); font-size:12px; line-height:1.65; word-break:keep-all; }
 
-/* Extend the same paper stock through reading surfaces, under photos and motion layers. */
+/* Clean, grain-free stationery surfaces while preserving palette tones and chapter rhythm. */
 body:is([data-palette^="paper"],[data-spacing="stationery"]) main.paper {
-  background:var(--paper) url("../assets/texture/paper-grain.png") repeat;
-  background-size:192px 192px;
+  background:var(--paper);
 }
-body:is([data-palette^="paper"],[data-spacing="stationery"]) main.paper > :is(.section,section,footer):not(.hero) {
-  background:transparent;
+body:is([data-palette^="paper"],[data-spacing="stationery"]) main.paper > :is(#invitation,#gallery,#guestbook) {
+  background:var(--paper);
+}
+body:is([data-palette^="paper"],[data-spacing="stationery"]) main.paper > :is(#wedding-day,#our-story,#location,#accounts) {
+  background:color-mix(in srgb,var(--soft) 58%,var(--paper));
+  border-block:1px solid color-mix(in srgb,var(--line) 78%,transparent);
+}
+body:is([data-palette^="paper"],[data-spacing="stationery"]) main.paper > .closing-section {
+  background:color-mix(in srgb,var(--soft) 45%,var(--paper));
+  border-top:1px solid color-mix(in srgb,var(--line) 78%,transparent);
 }
 body[data-palette^="paper"] :is(.date-ticket,.arrival-card,.guestbook-list li,.letter-entry,.modal:not(.photo-dialog)) {
   background-color:var(--surface);
-  background-image:url("../assets/texture/paper-grain.png");
-  background-size:192px 192px;
+  background-image:none;
 }
 body[data-palette^="paper"] .countdown-band {
   background:color-mix(in srgb,var(--soft) 85%,transparent);
@@ -235,11 +280,11 @@ body[data-palette^="paper"] :is(.gallery-tools,.album-controls button,.location-
 }
 
 body[data-spacing="stationery"] main.paper {
-  --print-column:min(100%,416px);
+  --print-column:min(100%,408px);
 }
 body[data-spacing="stationery"] main.paper > .section {
-  padding-block:clamp(43px,12vw,64px);
-  padding-inline:clamp(18px,6vw,32px);
+  padding-block:clamp(72px,16vw,88px);
+  padding-inline:clamp(24px,7vw,36px);
 }
 body[data-spacing="stationery"] main.paper > .section > .section-inner {
   width:var(--print-column);
@@ -247,36 +292,38 @@ body[data-spacing="stationery"] main.paper > .section > .section-inner {
 }
 body[data-spacing="stationery"] :is(.section-title,.invitation-section .script-title) {
   text-align:center;
-  margin-block:0 24px;
+  margin-block:0 34px;
 }
-body[data-spacing="stationery"] :is(.invitation-section,.story-section,.guestbook-section) .eyebrow,
+body[data-spacing="stationery"] #invitation .script-title {
+  margin-block:0 28px;
+}
 body[data-spacing="stationery"] #guestbook .section-title > p:last-child { display:none; }
 body[data-spacing="stationery"] main.paper :is(.section-title h2,#invitation .script-title,.closing-section .script-title) {
-  color:var(--ink); font:400 clamp(19px,5.3vw,23px)/1.5 var(--font-title);
-  letter-spacing:-.025em; word-break:keep-all;
+  color:var(--ink); font:400 clamp(20px,5.4vw,23px)/1.48 var(--font-title);
+  letter-spacing:-.02em; word-break:keep-all;
 }
-body[data-spacing="stationery"] .invitation-copy { margin:0 auto 26px; max-width:32ch; }
+body[data-spacing="stationery"] .invitation-copy { margin:0 auto 36px; max-width:32ch; line-height:2.28; }
 body[data-spacing="stationery"] .family-lines {
-  margin:0 auto; padding-block:18px 0; border-top:1px solid var(--line); max-width:336px;
+  margin:0 auto; padding-block:26px 0; border-top:1px solid var(--line); max-width:336px;
 }
 body[data-spacing="stationery"][data-date="compact"] .date-scene .date-ticket {
-  width:min(100%,312px); background:none;
+  width:min(100%,328px); background:none;
 }
 body[data-spacing="stationery"][data-date="compact"] .date-face {
-  padding:0 0 19px;
+  padding:0 0 22px;
 }
 body[data-spacing="stationery"][data-date="compact"] .calendar {
-  padding-block:8px; color:var(--ink);
+  padding-block:14px; color:var(--ink);
 }
 body[data-spacing="stationery"][data-date="compact"] .countdown-band {
-  background:none; border:0; margin:0 auto; padding:12px 0 0;
+  background:none; border:0; margin:0 auto; padding:18px 0 0;
 }
 body[data-spacing="stationery"] .countdown strong {
-  font-size:clamp(24px,6.7vw,33px); height:auto;
+  font-size:clamp(26px,6.8vw,34px); height:auto;
 }
 body[data-spacing="stationery"] .countdown-label,
 body[data-spacing="stationery"] .dday {
-  margin-block:4px 10px;
+  margin-block:6px 12px;
 }
 body[data-spacing="stationery"][data-album="stack"] :is(.album-sheet,.album-filmstrip),
 body[data-spacing="stationery"][data-album="stack"] .album-feature::after,
@@ -302,36 +349,41 @@ body[data-spacing="stationery"][data-album="stack"] .album-controls button {
   border:0; border-radius:0;
 }
 body[data-spacing="stationery"] .gallery-tools {
-  margin:0; padding:0; justify-content:center; border:0; background:none;
+  margin:22px 0 0; padding:0; justify-content:center; border:0; background:none;
 }
 body[data-spacing="stationery"] #location .arrival-card {
   background:none;
 }
 body[data-spacing="stationery"] #location .arrival-title {
-  text-align:center; padding-bottom:15px;
+  text-align:center; padding-bottom:20px;
 }
 body[data-spacing="stationery"] #location .map-apps > :is(a,button) {
-  min-height:48px; gap:5px; font-size:11px; white-space:nowrap;
+  min-height:46px; gap:6px; font-size:12.5px; white-space:nowrap; background:var(--surface,#fff);
 }
 body[data-spacing="stationery"] #location .map-apps > :is(a,button) .map-label { display:inline; }
 body[data-spacing="stationery"] #location .journey {
-  margin-top:14px; padding-top:10px; border-top:1px solid var(--line);
+  margin-top:20px; padding:18px; border:1px solid var(--line); border-radius:16px;
+  background:var(--surface,#fff); box-shadow:0 6px 20px rgba(24,38,52,.04);
 }
 body[data-spacing="stationery"] #account-disclosures details {
-  box-shadow:none; border-radius:4px;
+  box-shadow:0 2px 10px rgba(34,52,71,.04); border-radius:12px; background:var(--surface,#fff);
 }
 body[data-spacing="stationery"] #guestbook .guestbook-list li {
-  margin:0; padding:17px 3px; border:0; border-top:1px solid var(--line);
+  margin:0; padding:18px 2px; border:0; border-top:1px solid var(--line);
   border-radius:0; box-shadow:none; background:none;
 }
 body[data-spacing="stationery"] #guestbook .guestbook-list li::before { display:none; }
 body[data-spacing="stationery"] #guestbook #guestbook-write {
-  min-height:46px; padding:5px 15px; border:1px solid var(--line);
-  border-radius:2px; box-shadow:none; background:transparent; color:var(--ink);
+  min-height:46px; padding:0 22px; border:1px solid var(--ink);
+  border-radius:999px; box-shadow:0 6px 18px color-mix(in srgb,var(--ink) 14%,transparent);
+  background:var(--ink); color:#fff; font-weight:500;
+}
+body[data-spacing="stationery"] #guestbook #guestbook-write:hover {
+  background:var(--accent); border-color:var(--accent); color:#fff;
 }
 body[data-spacing="stationery"] #guestbook #guestbook-write::before,
 body[data-spacing="stationery"] #guestbook #guestbook-write::after { display:none; }
 body[data-spacing="stationery"] #guestbook #guestbook-write > b {
-  position:static; margin-left:12px; font-size:18px;
+  display:none;
 }
-body[data-spacing="stationery"] .closing-section { padding-bottom:105px; }
+body[data-spacing="stationery"] .closing-section { padding-bottom:118px; }

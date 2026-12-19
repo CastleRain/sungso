@@ -128,7 +128,7 @@ export function mountContentEditor({ root, config = {}, doc = document, win = wi
     try {
       const additions = [];
       const remaining = CONTENT_CLOUD_BYTES - new TextEncoder().encode(JSON.stringify(initial)).length - 32_768;
-      const maxBytes = Math.min(58_000, Math.floor(remaining / files.length));
+      const maxBytes = Math.min(48_000, Math.floor(remaining / files.length));
       if (maxBytes < 6000) throw new Error('공동 저장 공간이 부족해요. 초안에 있는 사진이나 영상 수를 줄여 주세요.');
       for (const file of files) {
         additions.push(await prepareDraftPhoto(file, { win, doc, maxBytes }));
