@@ -56,7 +56,10 @@ export async function loadPublicPhotos(fallback, content, releaseId = '') {
   const order = content.albumOrder;
   const ordered = order ? new Set(order) : null;
   const hasPublishedUploads = images.some(photo => !ordered || ordered.has(photo.id));
-  const previews = hasPublishedUploads
+  const embedded = document.getElementById('wedding-album-backup');
+  let prepared = null;
+  try { if (embedded) prepared = JSON.parse(embedded.textContent); } catch { /* Fetch the live album. */ }
+  const previews = prepared ? Promise.resolve(prepared) : hasPublishedUploads
     ? fetch('/api/studio/album-previews?release=' + encodeURIComponent(releaseId), { signal: AbortSignal.timeout(4500), priority: 'low' })
       .then(response => response.ok ? response.json() : {}).catch(() => ({}))
     : Promise.resolve({});
@@ -75,12 +78,12 @@ export async function loadPublicPhotos(fallback, content, releaseId = '') {
     const display = new URL(src);
     display.searchParams.set('size', 'display');
     const hash = /^\/api\/invitation\/studio\/photo\/([a-f0-9]{64})$/.exec(photo.src)?.[1];
-    const edgeHref = hash ? '/api/studio/photo/' + hash + '?size=display' : display.href;
+    const edgeHref = hash ? '/api/studio/photo/' + hash + '?size=display&release=' + encodeURIComponent(releaseId) : display.href;
     const preview = available?.[photo.src];
     const bundled = typeof preview === 'string' && /^data:image\/(?:webp|jpeg|png);base64,/.test(preview);
     all.set(photo.id, { ...photo, src: src.href, thumb: bundled ? preview : edgeHref,
       display: bundled ? undefined : edgeHref, fullDisplay: bundled ? preview : edgeHref,
-      fallbackDisplay: bundled ? preview : display.href, alt: '두 사람의 사진' });
+      fallbackDisplay: bundled ? preview : edgeHref, alt: '두 사람의 사진' });
   }
   return (order || [...all.keys()]).map(id => all.get(id)).filter(Boolean).slice(0, 50);
 }
