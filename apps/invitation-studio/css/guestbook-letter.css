@@ -116,7 +116,6 @@
   box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 14%, transparent);
   transition: background-color .18s, border-color .18s;
 }
-.letter-submit span:last-child { display: none; }
 .letter-submit:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
 #guestbook-composer.letter-inline {
   --letter-rule: var(--line);
@@ -211,7 +210,6 @@
   background: var(--accent);
   border-color: var(--accent);
 }
-.letter-inline .letter-submit span:last-child { display: none; }
 .letter-inline .letter-submit::before {
   content: "";
   width: 16px;

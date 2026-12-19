@@ -22,7 +22,7 @@ export function publicationCover(html, release, builtInPhotos = [], preparedCove
     : /^\/(?:published|v6)\/assets\/photos\/[\w.-]+\.(?:webp|jpe?g|png)$/.test(photo.src);
   if (!allowed) return html;
   const original = uploaded ? new URL(photo.src, API).href : photo.src;
-  const display = uploaded ? '/api/studio/photo/' + photo.src.split('/').at(-1) + '?size=display' : original;
+  const display = uploaded ? '/api/studio/photo/' + photo.src.split('/').at(-1) + '?size=display&release=' + encodeURIComponent(release.id) : original;
   const prepared = uploaded && preparedCover.path === photo.src &&
     /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(preparedCover.image || '');
   const src = prepared ? preparedCover.image : display;
@@ -53,6 +53,8 @@ export function publicationMetadata(html,release){
 }
 export function createGateway({ directory = ROOT, fetcher = fetch, origin = ORIGIN, api = API } = {}) {
   const authenticated = new Map();
+  let albumCache;
+  let publicationRequest;
   let lastPublication;
   let backup;
   async function remote(suffix, options = {}, timeout = 55000) {
@@ -63,19 +65,68 @@ export function createGateway({ directory = ROOT, fetcher = fetch, origin = ORIG
       .then(JSON.parse, error => { if (error.code === 'ENOENT') return null; throw error; });
     return backup;
   }
+  async function currentPublication(timeout = 2500) {
+    if (!publicationRequest) {
+      publicationRequest = (async () => {
+        const response = await remote('/published', {}, timeout);
+        if (!response.ok) throw Error('PUBLISH_UNAVAILABLE');
+        const data = await response.json();
+        if (data.ok !== true || !Object.hasOwn(data, 'release')) throw Error('INVALID_PUBLICATION');
+        lastPublication = data.release;
+        if (albumCache?.id !== data.release?.id) albumCache = undefined;
+        return data.release;
+      })().finally(() => { publicationRequest = undefined; });
+    }
+    return publicationRequest;
+  }
+
   async function readPublication(saved) {
     try {
-      const response = await remote('/published', {}, saved ? 2500 : 55000);
-      if (!response.ok) throw Error('PUBLISH_UNAVAILABLE');
-      const data = await response.json();
-      if (data.ok !== true || !Object.hasOwn(data, 'release')) throw Error('INVALID_PUBLICATION');
-      lastPublication = data.release;
-      return { release: data.release, fallback: false };
+      return { release: await currentPublication(saved ? 2500 : 55000), fallback: false };
     } catch (error) {
       if (lastPublication !== undefined) return { release: lastPublication, fallback: true };
       if (saved) return { release: saved.release, fallback: true };
       throw error;
     }
+  }
+
+  function albumSources(release) {
+    const content = release?.snapshot?.content;
+    if (!content || content.experience?.values?.hiddenScenes?.split(',').includes('gallery')) return new Set();
+    const album = new Set(content.albumOrder ?? content.photos.map(photo => photo.id));
+    return new Set(content.photos.filter(photo => album.has(photo.id)).map(photo => photo.src));
+  }
+
+  function filteredPreviews(allowed, images) {
+    return Object.fromEntries([...allowed].flatMap(key =>
+      /^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/.test(images?.[key] || '') ? [[key, images[key]]] : []));
+  }
+
+  async function loadAlbum(release, saved) {
+    const allowed = albumSources(release);
+    if (!allowed.size) return {};
+    if (saved?.release.id === release.id) return filteredPreviews(allowed, saved.album);
+    if (albumCache?.id === release.id && albumCache.expires > Date.now()) return albumCache.pending;
+
+    const pending = (async () => {
+      const stored = await readFile(path.join(directory, 'album-previews.json'), 'utf8')
+        .then(JSON.parse, error => { if (error.code === 'ENOENT') return {}; throw error; });
+      const bundled = filteredPreviews(allowed, stored);
+      const excluded = Object.keys(bundled).map(key => key.split('/').at(-1));
+      try {
+        const response = await remote('/album-previews?exclude=' + excluded.join(','), {}, 3500);
+        if (!response.ok) throw Error('ALBUM_UNAVAILABLE');
+        const batch = await response.json();
+        if (batch.ok !== true || !Array.isArray(batch.keys)) throw Error('INVALID_ALBUM');
+        const stillPublished = new Set(batch.keys.filter(key => allowed.has(key)));
+        return filteredPreviews(stillPublished, { ...batch.previews, ...bundled });
+      } catch (error) {
+        if (albumCache?.pending === pending) albumCache = undefined;
+        return bundled;
+      }
+    })();
+    albumCache = { id: release.id, expires: Date.now() + 30000, pending };
+    return pending;
   }
   async function member(token) {
     if (!token || token.length > 3800 || /[\s;]/.test(token)) return false;
@@ -121,46 +172,25 @@ export function createGateway({ directory = ROOT, fetcher = fetch, origin = ORIG
         return send(200, '{"ok":true}');
       }
       const photoMatch = /^\/api\/studio\/photo\/([a-f0-9]{64})$/.exec(pathname);
-      if (photoMatch) {
+      if (photoMatch || pathname === '/api/studio/album-previews') {
         if (!['GET', 'HEAD'].includes(req.method)) return send(405, '{"ok":false}');
+        const requested = url.searchParams.get('release');
+        if (!requested) return send(404, '{"ok":false}');
+        // Validate the current release on every request. Image bytes and manifests
+        // must not be reused by a browser or CDN after an unpublish.
+        const release = await currentPublication();
+        if (!release || release.id !== requested) return send(404, '{"ok":false}');
+        if (!photoMatch) {
+          return send(200, JSON.stringify(await loadAlbum(release, await readBackup())));
+        }
+        const photoPath = '/api/invitation/studio/photo/' + photoMatch[1];
+        if (!release.snapshot.content.photos.some(photo => photo.src === photoPath)) return send(404, '{"ok":false}');
         const size = url.searchParams.get('size') === 'preview' ? 'preview' : 'display';
         const response = await remote('/photo/' + photoMatch[1] + '?size=' + size, { headers: { Origin: origin } }, 6500);
         if (!response.ok) return send(response.status, '{"ok":false}');
         const type = response.headers.get('content-type');
         if (!/^image\/(?:webp|png|jpeg)(?:;|$)/i.test(type || '')) return send(502, '{"ok":false}');
         return send(200, Buffer.from(await response.arrayBuffer()), type);
-      }
-      if (pathname === '/api/studio/album-previews') {
-        if (!['GET', 'HEAD'].includes(req.method)) return send(405, '{"ok":false}');
-        const saved = await readBackup();
-        if (saved && url.searchParams.get('release') === saved.release.id) {
-          return send(200, JSON.stringify(saved.album));
-        }
-        const stored = await readFile(path.join(directory, 'album-previews.json'), 'utf8')
-          .then(JSON.parse, error => { if (error.code === 'ENOENT') return {}; throw error; });
-        const excluded = Object.keys(stored).map(key => /^\/api\/invitation\/studio\/photo\/([a-f0-9]{64})$/.exec(key)?.[1]).filter(Boolean);
-        const batch = await remote('/album-previews?exclude=' + excluded.join(','))
-          .then(response => response.ok ? response.json() : null).catch(() => null);
-        if (batch?.ok && Array.isArray(batch.keys) && batch.previews) {
-          const previews = {};
-          for (const key of batch.keys) {
-            if (!/^\/api\/invitation\/studio\/photo\/[a-f0-9]{64}$/.test(key)) continue;
-            const src = stored[key] || batch.previews[key];
-            if (typeof src === 'string' && /^data:image\/(?:webp|jpeg|png);base64,/.test(src)) previews[key] = src;
-          }
-          return send(200, JSON.stringify(previews));
-        }
-        if (!excluded.length) return send(503, '{"ok":false}');
-        const response = await remote('/published');
-        if (!response.ok) return send(503, '{"ok":false}');
-        const { ok, release } = await response.json();
-        if (!ok) return send(503, '{"ok":false}');
-        const content = release?.snapshot?.content;
-        if (content?.experience?.values?.hiddenScenes?.split(',').includes('gallery')) return send(200, '{}');
-        const album = new Set(content?.albumOrder ?? content?.photos?.map(photo => photo.id));
-        const allowed = (content?.photos ?? []).filter(photo => album.has(photo.id) && Object.hasOwn(stored, photo.src));
-        const previews = Object.fromEntries(allowed.map(photo => [photo.src, stored[photo.src]]));
-        return send(200, JSON.stringify(previews));
       }
       if (pathname === '/' || pathname === '/index.html') {
         if (!['GET','HEAD'].includes(req.method)) return send(405, '{"ok":false}');
@@ -177,6 +207,10 @@ export function createGateway({ directory = ROOT, fetcher = fetch, origin = ORIG
               .then(JSON.parse, error => { if (error.code === 'ENOENT') return {}; throw error; }) : {};
           html = publicationCover(publicationMetadata(html, release), release, builtIn, preparedCover)
             .replace('<!--PUBLICATION-->', `<script id="wedding-publication" type="application/json">${escapeJSON(release)}</script>`);
+          if (fallback && saved?.release.id === release.id) {
+            const images = filteredPreviews(albumSources(release), saved.album);
+            html = html.replace('</head>', `<script id="wedding-album-backup" type="application/json">${escapeJSON(images)}</script></head>`);
+          }
           if (release.snapshot.composition.spacing === 'quiet') {
             html = html.replace('<body ', '<body data-layout="quiet" ');
           }

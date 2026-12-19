@@ -76,6 +76,13 @@ body[data-sharing="airy"] .closing-actions > #share-invitation {
 body[data-sharing="airy"] .closing-actions > #share-invitation:hover {
   border-color:var(--accent); background:var(--accent); color:#fff;
 }
+body[data-sharing="airy"] .closing-actions:has(> #kakao-share:not([hidden])) > #share-invitation {
+  border:1px solid color-mix(in srgb,var(--ink) 16%,var(--line)); background:var(--surface,#fff); color:var(--ink);
+  box-shadow:0 2px 8px rgba(24,36,48,.04);
+}
+body[data-sharing="airy"] .closing-actions:has(> #kakao-share:not([hidden])) > #share-invitation:hover {
+  border-color:var(--accent); color:var(--accent); background:color-mix(in srgb,var(--accent) 4%,#fff);
+}
 body[data-sharing="airy"] .closing-actions > #copy-link {
   flex-direction:row; gap:6px; padding:0 16px; border:1px solid color-mix(in srgb,var(--ink) 16%,var(--line)); border-radius:999px; min-height:44px;
   background:var(--surface,#fff); font-size:13.5px; font-weight:500; white-space:nowrap; color:var(--ink);
@@ -90,8 +97,12 @@ body[data-sharing="airy"] .closing-actions .share-line-icon {
 }
 body[data-sharing="airy"] .closing-actions > #kakao-share:not([hidden]) {
   grid-column:1/-1; display:flex; align-items:center; justify-content:center; gap:8px;
-  margin:0; min-height:44px; border:1px solid color-mix(in srgb,var(--ink) 16%,var(--line)); border-radius:999px; color:var(--ink);
-  font-size:13.5px; font-weight:500; white-space:nowrap; background:var(--surface,#fff);
+  margin:0; min-height:46px; border:1px solid var(--ink); border-radius:999px; color:#fff;
+  font-size:13.5px; font-weight:500; white-space:nowrap; background:var(--ink);
+  box-shadow:0 6px 18px color-mix(in srgb,var(--ink) 14%,transparent);
+}
+body[data-sharing="airy"] .closing-actions > #kakao-share:not([hidden]):hover {
+  border-color:var(--accent); background:var(--accent); color:#fff;
 }
 body[data-sharing="airy"] #kakao-share::before {
   content:""; width:13px; height:10px; border:1px solid; border-radius:55% 55% 55% 35%; flex:none;
