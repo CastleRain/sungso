@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-31T07:11:49.430Z",
-  "lastAttemptAt": "2027-01-01T07:32:24.187Z",
-  "status": "failed",
+  "generatedAt": "2027-01-02T06:59:14.823Z",
+  "lastAttemptAt": "2027-01-02T06:59:14.823Z",
+  "status": "partial",
   "collectionNote": "공식 공개 자료를 하루 한 번 확인합니다. 관측월·적용일과 확인시각은 다르며, 수집 실패 시 이전 자료의 기준일을 유지합니다.",
   "series": [
     {
@@ -68,13 +68,13 @@
         }
       ],
       "publishedAt": "2026-12-29",
-      "dataUrl": "https://ecos.bok.or.kr/api/StatisticSearch/sample/json/kr/1/10/121Y006/M/202603/202612/BECBLA0302",
+      "dataUrl": "https://ecos.bok.or.kr/api/StatisticSearch/sample/json/kr/1/10/121Y006/M/202604/202701/BECBLA0302",
       "publicationSourceUrl": "https://www.bok.or.kr/portal/bbs/B0000501/view.do?menuNo=201264&nttId=11068264",
       "publicationBasis": "bok_press_release_registered_at",
-      "checkedAt": "2026-12-31T07:11:49.430Z",
-      "lastAttemptAt": "2027-01-01T07:32:24.187Z",
-      "status": "stale",
-      "statusReason": "source_check_failed",
+      "checkedAt": "2027-01-02T06:59:14.823Z",
+      "lastAttemptAt": "2027-01-02T06:59:14.823Z",
+      "status": "ok",
+      "statusReason": null,
       "publicationNote": null
     },
     {
@@ -194,10 +194,10 @@
       ],
       "publicationBasis": null,
       "publicationSourceUrl": null,
-      "checkedAt": "2026-12-31T07:11:49.430Z",
-      "lastAttemptAt": "2027-01-01T07:32:24.187Z",
-      "status": "stale",
-      "statusReason": "source_check_failed",
+      "checkedAt": "2027-01-02T06:59:14.823Z",
+      "lastAttemptAt": "2027-01-02T06:59:14.823Z",
+      "status": "ok",
+      "statusReason": null,
       "publicationNote": "기준금리 추이는 변경일을 제공하며 별도 공표일은 미확인입니다."
     },
     {
@@ -252,7 +252,7 @@
         }
       ],
       "checkedAt": "2026-11-01T06:45:41.453Z",
-      "lastAttemptAt": "2027-01-01T07:32:24.187Z",
+      "lastAttemptAt": "2027-01-02T06:59:14.823Z",
       "status": "stale",
       "statusReason": "source_check_failed",
       "publicationNote": null
@@ -261,22 +261,20 @@
   "sources": [
     {
       "id": "bok_mortgage",
-      "status": "failed",
-      "checkedAt": "2027-01-01T07:32:24.187Z",
-      "lastSuccessAt": "2026-12-31T07:11:49.430Z",
-      "error": "source_check_failed"
+      "status": "ok",
+      "checkedAt": "2027-01-02T06:59:14.823Z",
+      "lastSuccessAt": "2027-01-02T06:59:14.823Z"
     },
     {
       "id": "bok_base",
-      "status": "failed",
-      "checkedAt": "2027-01-01T07:32:24.187Z",
-      "lastSuccessAt": "2026-12-31T07:11:49.430Z",
-      "error": "source_check_failed"
+      "status": "ok",
+      "checkedAt": "2027-01-02T06:59:14.823Z",
+      "lastSuccessAt": "2027-01-02T06:59:14.823Z"
     },
     {
       "id": "hf_bogeumjari",
       "status": "failed",
-      "checkedAt": "2027-01-01T07:32:24.187Z",
+      "checkedAt": "2027-01-02T06:59:14.823Z",
       "lastSuccessAt": "2026-11-01T06:45:41.453Z",
       "error": "source_check_failed"
     }
